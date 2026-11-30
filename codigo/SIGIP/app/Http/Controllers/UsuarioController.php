@@ -13,20 +13,17 @@ class UsuarioController extends Controller
 {
     public function index(): View
     {
-        $usuarios = Usuario::orderBy('nombre')
+        $usuarios = Usuario::withCount(['movimientos', 'entregas'])
+            ->orderBy('nombre')
             ->paginate(10);
 
         return view('usuarios.index', compact('usuarios'));
     }
 
-
-
     public function create(): View
     {
         return view('usuarios.create');
     }
-
-
 
     public function store(GuardarUsuarioRequest $request): RedirectResponse
     {
@@ -44,21 +41,22 @@ class UsuarioController extends Controller
             ->with('exito', 'Usuario registrado correctamente.');
     }
 
-
-
     public function show(Usuario $usuario): View
     {
+        $usuario->loadCount(['movimientos', 'entregas']);
+
+        $usuario->load([
+            'movimientos' => fn ($consulta) => $consulta->with('producto')->latest('fecha_movimiento')->limit(5),
+            'entregas'    => fn ($consulta) => $consulta->latest('fecha_entrega')->limit(5),
+        ]);
+
         return view('usuarios.show', compact('usuario'));
     }
     
-
-
     public function edit(Usuario $usuario): View
     {
         return view('usuarios.edit', compact('usuario'));
     }
-
-
 
     public function update( ActualizarUsuarioRequest $request, Usuario $usuario): RedirectResponse 
     {
@@ -79,8 +77,6 @@ class UsuarioController extends Controller
             ->with('exito', 'Usuario actualizado correctamente.');
     }
 
-
-
     public function destroy(Usuario $usuario): RedirectResponse
     {
         if ($usuario->movimientos()->exists() || $usuario->entregas()->exists()) {
@@ -95,8 +91,6 @@ class UsuarioController extends Controller
             ->route('usuarios.index')
             ->with('exito', 'Usuario eliminado.');
     }
-
-
 
     public function archivar(Usuario $usuario): RedirectResponse
     {

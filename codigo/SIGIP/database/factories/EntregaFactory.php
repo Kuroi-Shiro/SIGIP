@@ -22,7 +22,7 @@ class EntregaFactory extends Factory
     {
         return [
             //
-            'usuario_id' => Usuario::inRandomOrder()->first()?->id ?? Usuario::factory(),
+            'usuario_id' => Usuario::inRandomOrder()->first()?->usuario_id ?? Usuario::factory(),
             'cliente' => $this->faker->name(),
             'telefono_cliente' => fake()->numerify('###-###-####'),
             'destino' => fake()->address(),

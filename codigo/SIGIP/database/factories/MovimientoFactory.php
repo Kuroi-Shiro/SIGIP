@@ -25,7 +25,7 @@ class MovimientoFactory extends Factory
         return [
             //
             'producto_id' => Producto::inRandomOrder()->first()?->id ?? Producto::factory(),
-            'usuario_id' => Usuario::inRandomOrder()->first()?->id ?? Usuario::factory(),
+            'usuario_id' => Usuario::inRandomOrder()->first()?->usuario_id ?? Usuario::factory(),
             'tipo' => fake()->randomElement(['entrada', 'salida']),
             'cantidad' => fake()->numberBetween(1, 100),
             'estado' => fake()->randomElement(['activo', 'cancelado']),
