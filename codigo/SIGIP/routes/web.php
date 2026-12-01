@@ -11,7 +11,7 @@ use App\Models\Entrega;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'));
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
  Route::get('/dashboard', function () {
   $u=auth()->user();
   if ($u->rol==='Administrador') return view('dashboard.index',['esAdmin'=>true]);

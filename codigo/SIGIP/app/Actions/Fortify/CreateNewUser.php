@@ -2,7 +2,7 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\User;
+use App\Models\Usuario;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -29,12 +29,12 @@ class CreateNewUser implements CreatesNewUsers
                 'string',
                 'email',
                 'max:255',
-                Rule::unique(User::class),
+                Rule::unique('usuarios', 'email'),
             ],
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        return Usuario::create([
             'nombre' => $input['nombre'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),

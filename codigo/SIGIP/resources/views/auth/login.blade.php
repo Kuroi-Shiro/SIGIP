@@ -85,6 +85,12 @@
                 <span class="ml-2">Recordar sesión</span>
             </label>
 
+            <div class="text-right -mt-1">
+                <a href="{{ route('password.request') }}" class="text-sm font-medium text-primary hover:text-primary-dark">
+                    ¿Olvidaste tu contraseña?
+                </a>
+            </div>
+
             <button type="submit"
                 class="w-full bg-sidebar hover:bg-[#263838] text-white font-semibold py-3 rounded-lg text-sm transition-colors">
                 Entrar al sistema

@@ -17,6 +17,7 @@ class UsuarioSeeder extends Seeder
         Usuario::create([
             'nombre' => 'Admin SIGIP',
             'email' => 'admin@sigip.com',
+            'email_verified_at' => now(),
             'password' => Hash::make('password1237'),
             'rol' => 'Administrador',
             'activo' => true,
@@ -25,6 +26,7 @@ class UsuarioSeeder extends Seeder
         Usuario::create([
             'nombre' => 'Usuario Demo',
             'email' => 'usuario@sigip.com',
+            'email_verified_at' => now(),
             'password' => Hash::make('password1237'),
             'rol' => 'Empleado',
             'activo' => true,

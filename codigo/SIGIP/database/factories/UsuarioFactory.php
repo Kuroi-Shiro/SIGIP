@@ -22,9 +22,15 @@ class UsuarioFactory extends Factory
             //
             'nombre' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'email_verified_at' => now(),
             'password' => Hash::make('password1237'),
-            'rol' => fake()->randomElement(['administrador', 'Empleado']),
+            'rol' => fake()->randomElement(['Administrador', 'Empleado']),
             'activo' => fake()->boolean(90),
         ];
+    }
+
+    public function noVerificado(): static
+    {
+        return $this->state(fn () => ['email_verified_at' => null]);
     }
 }

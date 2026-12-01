@@ -6,6 +6,7 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses\RespuestaEnlaceRecuperacionFallida;
 use App\Models\Usuario;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\LoginRateLimiter;
@@ -27,6 +29,11 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Respuesta genérica al pedir recuperación (no revela si el correo existe)
+        $this->app->bind(
+            FailedPasswordResetLinkRequestResponse::class,
+            fn ($app, array $params) => new RespuestaEnlaceRecuperacionFallida($params['status'])
+        );
 
         $this->app->singleton(LoginResponse::class, fn () => new class implements LoginResponse {
             public function toResponse($request)
@@ -65,11 +72,14 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
         Fortify::loginView(fn () => view('auth.login'));
+        Fortify::verifyEmailView(fn () => view('auth.verify-email'));
+        Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
+        Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
 
         Fortify::authenticateUsing(function (Request $request) {
             $campo = Fortify::username();
 
-            $usuario = Usuario::where('email', $request->input($campo))->first();
+            $usuario = Usuario::where('email', mb_strtolower(trim((string) $request->input($campo))))->first();
 
             $credencialesValidas = $usuario
                 && Hash::check($request->input('password'), $usuario->password);

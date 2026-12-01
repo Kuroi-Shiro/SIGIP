@@ -34,11 +34,14 @@ class UsuarioController extends Controller
         $datos['password'] = Hash::make($datos['password']);
         $datos['activo'] = true;
 
-        Usuario::create($datos);
+        $usuario = Usuario::create($datos);
+
+        // Envía el correo para que el usuario verifique su dirección
+        $usuario->sendEmailVerificationNotification();
 
         return redirect()
             ->route('usuarios.index')
-            ->with('exito', 'Usuario registrado correctamente.');
+            ->with('exito', 'Usuario registrado correctamente. Se envió un correo de verificación.');
     }
 
     public function show(Usuario $usuario): View
@@ -70,11 +73,24 @@ class UsuarioController extends Controller
             unset($datos['password']);
         }
 
+        // Si cambia el correo, hay que verificarlo de nuevo
+        $correoCambio = isset($datos['email']) && $datos['email'] !== $usuario->email;
+
+        if ($correoCambio) {
+            $datos['email_verified_at'] = null;
+        }
+
         $usuario->update($datos);
+
+        if ($correoCambio) {
+            $usuario->sendEmailVerificationNotification();
+        }
 
         return redirect()
             ->route('usuarios.index')
-            ->with('exito', 'Usuario actualizado correctamente.');
+            ->with('exito', $correoCambio
+                ? 'Usuario actualizado. Se envió un correo para verificar el nuevo correo.'
+                : 'Usuario actualizado correctamente.');
     }
 
     public function destroy(Usuario $usuario): RedirectResponse
