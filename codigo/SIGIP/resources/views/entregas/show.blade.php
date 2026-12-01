@@ -26,13 +26,15 @@
             <a href="{{ route('entregas.edit', $entrega) }}"
                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">Editar</a>
 
-            <form action="{{ route('entregas.destroy', $entrega) }}" method="POST"
+            @if(auth()->user()->rol === 'Administrador')
+<form action="{{ route('entregas.destroy', $entrega) }}" method="POST"
                   onsubmit="return confirm('¿Eliminar esta entrega permanentemente?');">
                 @csrf
                 @method('DELETE')
                 <button type="submit"
                         class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-danger hover:text-danger transition-colors">Eliminar</button>
             </form>
+@endif
         </div>
     </div>
 

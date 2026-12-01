@@ -14,6 +14,13 @@ class GuardarMovimientoRequest extends FormRequest
 
 
 
+    protected function prepareForValidation(): void
+    {
+        if (auth()->check() && auth()->user()->rol !== 'Administrador') {
+            $this->merge(['usuario_id' => auth()->id()]);
+        }
+    }
+
     public function rules(): array
     {
         return [

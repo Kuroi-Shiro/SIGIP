@@ -14,7 +14,8 @@
         <div class="flex items-center gap-2">
             <a href="{{ route('productos.index') }}"
                class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:bg-white transition-colors">← Volver</a>
-            <a href="{{ route('productos.edit', $producto) }}"
+            @if(auth()->user()->rol === 'Administrador')
+<a href="{{ route('productos.edit', $producto) }}"
                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">Editar</a>
             
             <form action="{{ route('productos.destroy', $producto) }}" method="POST"
@@ -24,7 +25,8 @@
                 <button type="submit"
                         class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-danger hover:text-danger transition-colors">Eliminar</button>
             </form>
-        </div>
+        @endif
+</div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">

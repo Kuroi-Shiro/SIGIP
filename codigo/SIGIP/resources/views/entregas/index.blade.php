@@ -64,12 +64,12 @@ $badges = [
                              <td class="py-3 px-4 text-right flex justify-end gap-3 font-medium text-xs">
                                 <a href="{{ route('entregas.show', $entrega) }}" class="text-info hover:underline">Ver</a>
                                 <a href="{{ route('entregas.edit', $entrega) }}" class="text-primary hover:underline">Editar</a>
-                                <form action="{{ route('entregas.destroy', $entrega) }}" method="POST" class="inline"
+                                @if(auth()->user()->rol === 'Administrador')\n<form action="{{ route('entregas.destroy', $entrega) }}" method="POST" class="inline"
                                       onsubmit="return confirm('¿Eliminar esta entrega?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-muted hover:text-danger hover:underline">Eliminar</button>
-                                </form>
+                                </form>\n@endif
                             </td>
                         </tr>
                     @empty

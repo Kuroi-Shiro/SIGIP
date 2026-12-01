@@ -15,9 +15,9 @@ class MovimientoController extends Controller
 {
     public function index(): View
     {
-        $movimientos = Movimiento::with(['producto', 'usuario'])
-            ->orderByDesc('fecha_movimiento')
-            ->paginate(10);
+        $consulta = Movimiento::with(['producto', 'usuario']);
+        if (auth()->user()->rol !== 'Administrador') $consulta->where('usuario_id', auth()->id());
+        $movimientos = $consulta->orderByDesc('fecha_movimiento')->paginate(10);
 
         return view('movimientos.index', compact('movimientos'));
     }
@@ -69,6 +69,7 @@ class MovimientoController extends Controller
 
     public function show(Movimiento $movimiento): View
     {
+        abort_unless(auth()->user()->rol === 'Administrador' || $movimiento->usuario_id == auth()->id(), 403);
         $movimiento->load(['producto', 'usuario']);
 
         return view('movimientos.show', compact('movimiento'));

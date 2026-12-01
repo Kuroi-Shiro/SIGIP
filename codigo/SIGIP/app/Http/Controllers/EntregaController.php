@@ -14,9 +14,9 @@ class EntregaController extends Controller
 {
     public function index(): View
     {
-        $entregas = Entrega::with(['usuario', 'productos'])
-            ->orderByDesc('fecha_entrega')
-            ->paginate(10);
+        $consulta = Entrega::with(['usuario', 'productos']);
+        if (auth()->user()->rol !== 'Administrador') $consulta->where('usuario_id', auth()->id());
+        $entregas = $consulta->orderByDesc('fecha_entrega')->paginate(10);
 
         return view('entregas.index', compact('entregas'));
     }
@@ -37,6 +37,9 @@ class EntregaController extends Controller
     public function store(GuardarEntregaRequest $request): RedirectResponse
     {
         $datos = $request->validated();
+        if (auth()->user()->rol !== 'Administrador') {
+            $datos['usuario_id'] = auth()->id();
+        }
 
         $productosSolicitud = $datos['productos'];
         unset($datos['productos']);
@@ -64,6 +67,8 @@ class EntregaController extends Controller
 
     public function show(Entrega $entrega): View
     {
+        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+
         $entrega->load(['usuario', 'productos']);
 
         return view('entregas.show', compact('entrega'));
@@ -73,6 +78,8 @@ class EntregaController extends Controller
 
     public function edit(Entrega $entrega): View
     {
+        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+
         $entrega->load('productos');
 
         $productos = Producto::where('activo', true)
@@ -89,6 +96,8 @@ class EntregaController extends Controller
 
     public function update( ActualizarEntregaRequest $request, Entrega $entrega): RedirectResponse 
     {
+        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+
         $datos = $request->validated();
 
         $productosSolicitud = $datos['productos'];
@@ -121,6 +130,7 @@ class EntregaController extends Controller
 
     public function destroy(Entrega $entrega): RedirectResponse
     {
+        abort_unless(auth()->user()->rol === 'Administrador', 403);
         $entrega->productos()->detach();
 
         $entrega->delete();

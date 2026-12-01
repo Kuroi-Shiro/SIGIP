@@ -52,14 +52,18 @@
         ->count();
 
     $menu = [
-        ['ruta' => 'dashboard',        'patron' => 'dashboard',     'etiqueta' => 'Dashboard',    'icono' => '▦'],
-        ['ruta' => 'productos.index',  'patron' => 'productos.*',   'etiqueta' => 'Productos',    'icono' => '⊞'],
-        ['ruta' => 'categorias.index', 'patron' => 'categorias.*',  'etiqueta' => 'Categorías',   'icono' => '⊟'],
-        ['ruta' => 'proveedores.index','patron' => 'proveedores.*', 'etiqueta' => 'Proveedores',  'icono' => '⊡'],
-        ['ruta' => 'movimientos.index','patron' => 'movimientos.*', 'etiqueta' => 'Movimientos',  'icono' => '⇅'],
-        ['ruta' => 'entregas.index',   'patron' => 'entregas.*',    'etiqueta' => 'Entregas',     'icono' => '⊳'],
-        ['ruta' => 'usuarios.index',   'patron' => 'usuarios.*',    'etiqueta' => 'Usuarios',     'icono' => '⊙'],
+        ['ruta' => 'dashboard', 'patron' => 'dashboard', 'etiqueta' => 'Dashboard', 'icono' => '▦'],
+        ['ruta' => 'productos.index', 'patron' => 'productos.*', 'etiqueta' => 'Productos', 'icono' => '⊞'],
+        ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'etiqueta' => 'Movimientos', 'icono' => '⇅'],
+        ['ruta' => 'entregas.index', 'patron' => 'entregas.*', 'etiqueta' => 'Entregas', 'icono' => '⊳'],
     ];
+    if ($rolUsuario === 'Administrador') {
+        $menu = array_merge($menu, [
+            ['ruta' => 'categorias.index', 'patron' => 'categorias.*', 'etiqueta' => 'Categorías', 'icono' => '⊟'],
+            ['ruta' => 'proveedores.index', 'patron' => 'proveedores.*', 'etiqueta' => 'Proveedores', 'icono' => '⊡'],
+            ['ruta' => 'usuarios.index', 'patron' => 'usuarios.*', 'etiqueta' => 'Usuarios', 'icono' => '⊙'],
+        ]);
+    }
 @endphp
 
 <body class="h-screen overflow-hidden flex bg-surface font-sans text-ink antialiased">

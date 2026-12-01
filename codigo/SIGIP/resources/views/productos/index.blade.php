@@ -12,10 +12,9 @@
                     · {{ $archivados->count() }} {{ $archivados->count() === 1 ? 'archivado' : 'archivados' }}
                 </p>
             </div>
-            <a href="{{ route('productos.create') }}"
-            class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">
-                + Nuevo producto
-            </a>
+            @if(auth()->user()->rol === 'Administrador')
+                <a href="{{ route('productos.create') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">+ Nuevo producto</a>
+            @endif
         </div>
         <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -55,13 +54,13 @@
                                 </td>
                                 <td class="py-3 px-4 text-right flex justify-end gap-3 font-medium text-xs">
                                     <a href="{{ route('productos.show', $producto) }}" class="text-info hover:underline">Ver</a>
-                                    <a href="{{ route('productos.edit', $producto) }}" class="text-primary hover:underline">Editar</a>
-                                    <form action="{{ route('productos.archivar', $producto) }}" method="POST" class="inline"
-                                        onsubmit="return confirm('¿Archivar este producto?');">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="text-muted hover:text-ink hover:underline">Archivar</button>
-                                    </form>
+                                    @if(auth()->user()->rol === 'Administrador')
+                                        <a href="{{ route('productos.edit', $producto) }}" class="text-primary hover:underline">Editar</a>
+                                        <form action="{{ route('productos.archivar', $producto) }}" method="POST" class="inline" onsubmit="return confirm('¿Archivar este producto?');">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="text-muted hover:text-ink hover:underline">Archivar</button>
+                                        </form>
+                                    @endif
                                 </td>
                         </tr>
                     @empty
@@ -81,7 +80,7 @@
         @endif
     </div>
 
-    @if($archivados->isNotEmpty())
+    @if(auth()->user()->rol === 'Administrador' && $archivados->isNotEmpty())
         <div>
             <div class="text-sm font-medium text-muted mb-3">Archivados ({{ $archivados->count() }})</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

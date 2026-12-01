@@ -79,6 +79,37 @@
 @endphp
 
 <div class="flex flex-col gap-6">
+@if(!($esAdmin ?? auth()->user()->rol === 'Administrador'))
+    <div><h1 class="font-display text-2xl font-semibold mb-1">Mi resumen</h1>
+    <p class="text-sm text-muted">Información de tus actividades y del inventario disponible.</p></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @foreach([
+            ['Productos disponibles', $productosActivos ?? 0],
+            ['Productos sin stock', $sinStock ?? 0],
+            ['Productos con stock bajo', $stockBajo ?? 0],
+            ['Mis entregas pendientes', $entregasPendientes ?? 0],
+        ] as $dato)
+            <div class="bg-white border border-line rounded-xl p-5">
+                <div class="text-xs font-medium uppercase tracking-wider text-muted">{{ $dato[0] }}</div>
+                <div class="font-display text-3xl font-semibold mt-2">{{ $dato[1] }}</div>
+            </div>
+        @endforeach
+    </div>
+    <div class="bg-white border border-line rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3"><div class="font-semibold text-sm">Mis entregas recientes</div>
+        <a href="{{ route('entregas.index') }}" class="text-xs text-info hover:underline">Ver mis entregas</a></div>
+        @forelse(($misEntregasRecientes ?? collect()) as $entrega)
+            <div class="flex items-center justify-between py-2 border-b border-line last:border-0">
+                <div><div class="text-sm font-medium">{{ $entrega->cliente }}</div>
+                <div class="text-xs text-muted">{{ $entrega->destino }} · {{ $entrega->fecha_entrega?->format('d/m/Y') }}</div></div>
+                <span class="text-xs text-muted">{{ ucfirst($entrega->estado) }}</span>
+            </div>
+        @empty
+            <p class="text-sm text-muted py-3">Todavía no tienes entregas registradas.</p>
+        @endforelse
+    </div>
+@else
+
 
     <div>
         <h1 class="font-display text-2xl font-semibold mb-1">Dashboard</h1>
@@ -238,5 +269,6 @@
             </div>
         </div>
     </div>
+@endif
 </div>
 @endsection

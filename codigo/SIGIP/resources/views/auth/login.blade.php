@@ -54,7 +54,7 @@
 
         @if ($errors->any())
             <div class="bg-danger/10 border border-danger/30 text-danger px-4 py-3 rounded-lg mb-4">
-                <p class="font-semibold text-sm">Error de autenticación</p>
+                <p class="font-semibold text-sm">No se pudo iniciar sesión</p>
                 <p class="text-xs mt-1">{{ $errors->first() }}</p>
             </div>
         @endif

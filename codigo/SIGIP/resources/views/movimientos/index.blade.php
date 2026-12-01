@@ -70,7 +70,7 @@
                             </td>
                             <td class="py-3 px-4 text-muted">{{ $movimiento->usuario->nombre ?? 'Sin usuario' }}</td>
                             <td class="py-3 px-4">
-                                @if($movimiento->estado === 'activo')
+                                @if(auth()->user()->rol === 'Administrador' && $movimiento->estado === 'activo')
                                     <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-success/10 text-success">Activo</span>
                                 @else
                                     <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-muted/15 text-muted">Cancelado</span>
@@ -78,7 +78,7 @@
                             </td>
                             <td class="py-3 px-4 text-right flex justify-end gap-3 font-medium text-xs">
                                 <a href="{{ route('movimientos.show', $movimiento) }}" class="text-info hover:underline">Ver</a>
-                                @if($movimiento->estado === 'activo')
+                                @if(auth()->user()->rol === 'Administrador' && $movimiento->estado === 'activo')
                                     <a href="{{ route('movimientos.edit', $movimiento) }}" class="text-primary hover:underline">Editar</a>
                                     <form action="{{ route('movimientos.cancelar', $movimiento) }}" method="POST" class="inline"
                                           onsubmit="return confirm('¿Cancelar este movimiento? Se revertirá el cambio en el stock.');">

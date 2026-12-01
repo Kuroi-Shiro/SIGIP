@@ -16,7 +16,8 @@
                class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:bg-white transition-colors">← Volver</a>
 
             @if($movimiento->estado === 'activo')
-                <a href="{{ route('movimientos.edit', $movimiento) }}"
+                @if(auth()->user()->rol === 'Administrador')
+<a href="{{ route('movimientos.edit', $movimiento) }}"
                    class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">Editar</a>
 
                 <form action="{{ route('movimientos.cancelar', $movimiento) }}" method="POST"
@@ -26,6 +27,7 @@
                     <button type="submit"
                             class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-danger hover:text-danger transition-colors">Cancelar movimiento</button>
                 </form>
+@endif
             @endif
         </div>
     </div>

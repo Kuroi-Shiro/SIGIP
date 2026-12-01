@@ -18,15 +18,23 @@ class GuardarEntregaRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
+        $datos = [
             'cliente' => trim((string) $this->cliente),
             'telefono_cliente' => trim((string) $this->telefono_cliente),
             'destino' => trim((string) $this->destino),
             'observaciones' => $this->observaciones !== null
                 ? trim((string) $this->observaciones)
                 : null,
-        ]);
+        ];
+
+        if (auth()->check() && auth()->user()->rol !== 'Administrador') {
+            $datos['usuario_id'] = auth()->id();
+        }
+
+        $this->merge($datos);
     }
+
+
 
 
 
