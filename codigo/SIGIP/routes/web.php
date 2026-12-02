@@ -8,13 +8,16 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'));
+
+Route::get('/', 'welcome');
 
 // Vista previa de las páginas de error (solo en entorno local): /errores/403, /errores/404, ...
 if (app()->environment('local')) {
     Route::get('/errores/{codigo}', fn (int $codigo) => abort($codigo))
         ->whereIn('codigo', [403, 404, 419, 429, 500, 503]);
 }
+
+Route::view('/', 'welcome');
 
 Route::middleware(['auth', 'verified'])->group(function () {
  Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');

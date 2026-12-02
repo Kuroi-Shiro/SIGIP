@@ -6,10 +6,7 @@
     <title>Nueva contraseña - SIGIP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { theme: { extend: { colors: { sidebar: '#1C2B2B', surface: '#F5F0E8', primary: '#C4753A', 'primary-dark': '#A5602E', ink: '#2D2416', muted: '#8A7F75', line: '#E5DDD5', danger: '#C43A3A', success: '#3A8A5C' }, fontFamily: { display: ['Lora', 'Georgia', 'serif'], sans: ['Outfit', 'system-ui', 'sans-serif'] } } } }
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-surface font-sans text-ink min-h-screen flex justify-center px-4">
     <main class="w-full max-w-sm pt-10">

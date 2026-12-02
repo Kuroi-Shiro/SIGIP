@@ -8,33 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        sidebar: '#1C2B2B',
-                        surface: '#F5F0E8',
-                        primary: '#C4753A',
-                        'primary-dark': '#A5602E',
-                        ink: '#2D2416',
-                        muted: '#8A7F75',
-                        line: '#E5DDD5',
-                        success: '#3A8A5C',
-                        warning: '#D4860F',
-                        danger: '#C43A3A',
-                        info: '#3A6AC4',
-                    },
-                    fontFamily: {
-                        display: ['Lora', 'Georgia', 'serif'],
-                        sans: ['Outfit', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                },
-            },
-        }
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 @php
