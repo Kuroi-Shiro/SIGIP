@@ -28,6 +28,7 @@
     $menu = [
         ['ruta' => 'dashboard', 'patron' => 'dashboard', 'etiqueta' => 'Dashboard', 'icono' => '▦'],
         ['ruta' => 'productos.index', 'patron' => 'productos.*', 'etiqueta' => 'Productos', 'icono' => '⊞'],
+        ['ruta' => 'catalogo.index', 'patron' => 'catalogo.*', 'etiqueta' => 'Catálogo', 'icono' => '❖'],
         ['ruta' => 'movimientos.index', 'patron' => 'movimientos.*', 'etiqueta' => 'Movimientos', 'icono' => '⇅'],
         ['ruta' => 'entregas.index', 'patron' => 'entregas.*', 'etiqueta' => 'Entregas', 'icono' => '⊳'],
     ];

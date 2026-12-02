@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
@@ -19,6 +20,9 @@ if (app()->environment('local')) {
 
 Route::middleware(['auth', 'verified'])->group(function () {
  Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');
+ Route::get('/catalogo',[CatalogoController::class,'index'])->name('catalogo.index');
+ Route::get('/catalogo/descargar',[CatalogoController::class,'descargar'])->name('catalogo.descargar');
+ Route::put('/catalogo',[CatalogoController::class,'actualizar'])->name('catalogo.actualizar');
  Route::get('/productos',[ProductoController::class,'index'])->name('productos.index');
  Route::middleware('admin')->group(function () {
   Route::get('/productos/create',[ProductoController::class,'create'])->name('productos.create');

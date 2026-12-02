@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Producto extends Model
@@ -22,6 +23,7 @@ class Producto extends Model
         'stock_actual',
         'stock_minimo',
         'activo',
+        'visible_catalogo',
     ];
 
 
@@ -33,7 +35,16 @@ class Producto extends Model
             'stock_actual' => 'integer',
             'stock_minimo' => 'integer',
             'activo' => 'boolean',
+            'visible_catalogo' => 'boolean',
         ];
+    }
+
+    /**
+     * Productos que aparecen en el catálogo: activos y marcados como visibles.
+     */
+    public function scopeEnCatalogo(Builder $consulta): Builder
+    {
+        return $consulta->where('activo', true)->where('visible_catalogo', true);
     }
 
     public function categoria(): BelongsTo
