@@ -5,51 +5,24 @@
 @section('contenido')
 @php
     /*
-     * Si el controlador envía estas variables, se usan; si no, se muestran datos de ejemplo.
+     * Los datos vienen de DashboardController (consultas reales a la base de datos).
      * movimientosPorMes:       [['mes','entradas','salidas'], ...]
      * distribucionCategorias:  [['nombre','valor'], ...]
      * movimientosRecientes:    [['tipo','producto','cantidad','fecha','usuario'], ...]
      * alertasStock:            [['codigo','nombre','categoria','stock','minimo'], ...]
      */
-    $productosActivos    = $productosActivos    ?? 10;
-    $sinStock            = $sinStock            ?? 1;
-    $stockBajo           = $stockBajo           ?? 4;
-    $entregasPendientes  = $entregasPendientes  ?? 2;
-    $entregasCompletadas = $entregasCompletadas ?? 1;
-    $movimientosMes      = $movimientosMes      ?? 21;
-    $entradasMes         = $entradasMes         ?? 14;
-    $salidasMes          = $salidasMes          ?? 7;
-
-    $movimientosPorMes = $movimientosPorMes ?? [
-        ['mes' => 'Abr', 'entradas' => 8,  'salidas' => 5],
-        ['mes' => 'May', 'entradas' => 12, 'salidas' => 9],
-        ['mes' => 'Jun', 'entradas' => 7,  'salidas' => 11],
-        ['mes' => 'Jul', 'entradas' => 15, 'salidas' => 8],
-        ['mes' => 'Ago', 'entradas' => 10, 'salidas' => 13],
-        ['mes' => 'Sep', 'entradas' => 14, 'salidas' => 7],
-    ];
-
-    $distribucionCategorias = $distribucionCategorias ?? [
-        ['nombre' => 'Salas',     'valor' => 12],
-        ['nombre' => 'Recámaras', 'valor' => 18],
-        ['nombre' => 'Comedores', 'valor' => 9],
-        ['nombre' => 'Oficinas',  'valor' => 7],
-        ['nombre' => 'Exterior',  'valor' => 5],
-    ];
-
-    $movimientosRecientes = $movimientosRecientes ?? [
-        ['tipo' => 'entrada', 'producto' => 'Sofá Esquinero Oslo',     'cantidad' => 3, 'fecha' => '28/09/2026', 'usuario' => 'Daniel Soto'],
-        ['tipo' => 'salida',  'producto' => 'Mesa de Noche Flotante',  'cantidad' => 2, 'fecha' => '27/09/2026', 'usuario' => 'Omar López'],
-        ['tipo' => 'entrada', 'producto' => 'Cama Matrimonial Roble',  'cantidad' => 4, 'fecha' => '25/09/2026', 'usuario' => 'Daniel Soto'],
-        ['tipo' => 'salida',  'producto' => 'Silla Comedor Velvet',    'cantidad' => 6, 'fecha' => '24/09/2026', 'usuario' => 'Lucía Ramírez'],
-        ['tipo' => 'salida',  'producto' => 'Sofá 3 plazas Piel',      'cantidad' => 1, 'fecha' => '22/09/2026', 'usuario' => 'Omar López'],
-    ];
-
-    $alertasStock = $alertasStock ?? [
-        ['codigo' => 'RC-002', 'nombre' => 'Mesa de Noche Flotante',    'categoria' => 'Recámaras', 'stock' => 0, 'minimo' => 4],
-        ['codigo' => 'SL-002', 'nombre' => 'Sillón Individual Nórdico', 'categoria' => 'Salas',     'stock' => 1, 'minimo' => 3],
-        ['codigo' => 'SL-003', 'nombre' => 'Sofá 3 plazas Piel',        'categoria' => 'Salas',     'stock' => 1, 'minimo' => 2],
-    ];
+    $productosActivos       = $productosActivos       ?? 0;
+    $sinStock               = $sinStock               ?? 0;
+    $stockBajo              = $stockBajo              ?? 0;
+    $entregasPendientes     = $entregasPendientes     ?? 0;
+    $entregasCompletadas    = $entregasCompletadas    ?? 0;
+    $movimientosMes         = $movimientosMes         ?? 0;
+    $entradasMes            = $entradasMes            ?? 0;
+    $salidasMes             = $salidasMes             ?? 0;
+    $movimientosPorMes      = $movimientosPorMes      ?? [];
+    $distribucionCategorias = $distribucionCategorias ?? [];
+    $movimientosRecientes   = $movimientosRecientes   ?? [];
+    $alertasStock           = $alertasStock           ?? [];
 
     $totalAlertas = $stockBajo + $sinStock;
     $mesLargo = now()->locale('es')->isoFormat('MMMM YYYY');
@@ -68,6 +41,7 @@
     // Gráfica de dona (conic-gradient)
     $paleta = ['#C4753A', '#1C2B2B', '#D4860F', '#3A6AC4', '#3A8A5C', '#8A7F75'];
     $totalCategorias = max(1, collect($distribucionCategorias)->sum('valor'));
+    $totalProductosDona = collect($distribucionCategorias)->sum('valor');
     $acumulado = 0;
     $segmentos = [];
     foreach ($distribucionCategorias as $i => $c) {
@@ -75,7 +49,7 @@
         $acumulado += $c['valor'] / $totalCategorias * 100;
         $segmentos[] = $paleta[$i % count($paleta)] . ' ' . $inicio . '% ' . round($acumulado, 2) . '%';
     }
-    $gradiente = 'conic-gradient(' . implode(', ', $segmentos) . ')';
+    $gradiente = $segmentos ? 'conic-gradient(' . implode(', ', $segmentos) . ')' : 'conic-gradient(#E5DDD5 0% 100%)';
 @endphp
 
 <div class="flex flex-col gap-6">
@@ -183,12 +157,15 @@
 
             <div class="relative w-40 h-40 mx-auto rounded-full" style="background: {{ $gradiente }}">
                 <div class="absolute inset-[26px] rounded-full bg-white flex flex-col items-center justify-center">
-                    <span class="font-display text-2xl font-semibold leading-none">{{ $totalCategorias }}</span>
+                    <span class="font-display text-2xl font-semibold leading-none">{{ $totalProductosDona }}</span>
                     <span class="text-[10px] text-muted mt-1">productos</span>
                 </div>
             </div>
 
             <div class="space-y-1.5 mt-4">
+                @if(empty($distribucionCategorias))
+                    <div class="text-sm text-center py-2 text-muted">Aún no hay productos registrados</div>
+                @endif
                 @foreach($distribucionCategorias as $i => $c)
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">

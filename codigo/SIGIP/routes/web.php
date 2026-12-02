@@ -1,30 +1,16 @@
 <?php
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\UsuarioController;
-use App\Models\Producto;
-use App\Models\Movimiento;
-use App\Models\Entrega;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'));
 Route::middleware(['auth', 'verified'])->group(function () {
- Route::get('/dashboard', function () {
-  $u=auth()->user();
-  if ($u->rol==='Administrador') return view('dashboard.index',['esAdmin'=>true]);
-  return view('dashboard.index',[
-   'esAdmin'=>false,
-   'productosActivos'=>Producto::where('activo',true)->count(),
-   'sinStock'=>Producto::where('activo',true)->where('stock_actual',0)->count(),
-   'stockBajo'=>Producto::where('activo',true)->whereColumn('stock_actual','<=','stock_minimo')->where('stock_actual','>',0)->count(),
-   'entregasPendientes'=>Entrega::where('usuario_id',$u->usuario_id)->where('estado','pendiente')->count(),
-   'movimientosMes'=>Movimiento::where('usuario_id',$u->usuario_id)->whereMonth('fecha_movimiento',now()->month)->whereYear('fecha_movimiento',now()->year)->count(),
-   'misEntregasRecientes'=>Entrega::with('productos')->where('usuario_id',$u->usuario_id)->latest('fecha_entrega')->limit(5)->get(),
-  ]);
- })->name('dashboard');
+ Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');
  Route::get('/productos',[ProductoController::class,'index'])->name('productos.index');
  Route::middleware('admin')->group(function () {
   Route::get('/productos/create',[ProductoController::class,'create'])->name('productos.create');
