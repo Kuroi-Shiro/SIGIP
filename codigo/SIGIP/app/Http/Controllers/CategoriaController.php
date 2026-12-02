@@ -8,25 +8,38 @@ use App\Models\Categoria;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Concerns\FiltraListados;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
 
 class CategoriaController extends Controller
 {
-    public function index(): View
+    use FiltraListados;
+
+    public function index(Request $request): View
     {
-        $categorias = Categoria::withCount('productos')
-            ->where('activo', true)
+        $buscar = $this->texto($request);
+
+        $aplicar = fn ($consulta) => $consulta->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
+            $w->where('nombre', 'like', "%{$buscar}%")
+                ->orWhere('descripcion', 'like', "%{$buscar}%");
+        }));
+
+        $categorias = $aplicar(Categoria::withCount('productos')->where('activo', true))
             ->orderBy('nombre')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-
-        $archivadas = Categoria::withCount('productos')
-            ->where('activo', false)
+        $archivadas = $aplicar(Categoria::withCount('productos')->where('activo', false))
             ->orderBy('nombre')
             ->get();
 
-        return view('categorias.index', compact('categorias', 'archivadas'));
+        return view('categorias.index', [
+            'categorias' => $categorias,
+            'archivadas' => $archivadas,
+            'hayFiltros' => $this->hayFiltros($request),
+        ]);
     }
 
 

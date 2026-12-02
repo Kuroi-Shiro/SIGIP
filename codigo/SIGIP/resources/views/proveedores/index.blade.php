@@ -8,7 +8,11 @@
         <div>
             <h1 class="font-display text-2xl font-semibold mb-1">Proveedores</h1>
             <p class="text-sm text-muted">
-                {{ $proveedores->total() }} {{ $proveedores->total() === 1 ? 'proveedor activo' : 'proveedores activos' }}
+@if($hayFiltros)
+                    {{ $proveedores->total() }} {{ $proveedores->total() === 1 ? 'resultado' : 'resultados' }}
+                @else
+                    {{ $proveedores->total() }} {{ $proveedores->total() === 1 ? 'proveedor activo' : 'proveedores activos' }}
+                @endif
             </p>
         </div>
         <a href="{{ route('proveedores.create') }}"
@@ -16,6 +20,8 @@
             + Nuevo proveedor
         </a>
     </div>
+
+        <x-filtros placeholder="Nombre, teléfono, correo o dirección…" />
 
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -58,7 +64,11 @@
                     @empty
                         <tr>
                             <td colspan="6" class="py-12 text-sm text-center text-muted">
-                                No hay proveedores activos.
+                                @if($hayFiltros)
+                                    No se encontraron resultados. <a href="{{ url()->current() }}" class="text-primary hover:underline">Limpiar filtros</a>
+                                @else
+                                    No hay proveedores activos.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

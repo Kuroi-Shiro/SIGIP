@@ -9,8 +9,12 @@
         <div>
             <h1 class="font-display text-2xl font-semibold mb-1">Categorías</h1>
             <p class="text-sm text-muted">
-                {{ $categorias->total() }} {{ $categorias->total() === 1 ? 'activa' : 'activas' }}
-                · {{ $archivadas->count() }} {{ $archivadas->count() === 1 ? 'archivada' : 'archivadas' }}
+@if($hayFiltros)
+                    {{ $categorias->total() }} {{ $categorias->total() === 1 ? 'resultado' : 'resultados' }}
+                @else
+                    {{ $categorias->total() }} {{ $categorias->total() === 1 ? 'activa' : 'activas' }}
+                    · {{ $archivadas->count() }} {{ $archivadas->count() === 1 ? 'archivada' : 'archivadas' }}
+                @endif
             </p>
         </div>
         <a href="{{ route('categorias.create') }}"
@@ -20,6 +24,8 @@
     </div>
 
     {{-- Activas --}}
+        <x-filtros placeholder="Nombre o descripción…" />
+
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
@@ -71,7 +77,11 @@
                     @empty
                         <tr>
                             <td colspan="5" class="py-12 text-sm text-center text-muted">
-                                No hay categorías activas registradas.
+                                @if($hayFiltros)
+                                    No se encontraron resultados. <a href="{{ url()->current() }}" class="text-primary hover:underline">Limpiar filtros</a>
+                                @else
+                                    No hay categorías activas registradas.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

@@ -7,19 +7,34 @@ use App\Models\Proveedor;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\ActualizarProveedorRequest;
 use App\Http\Requests\GuardarProveedorRequest;
+use App\Http\Controllers\Concerns\FiltraListados;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProveedorController extends Controller
 {
-    public function index(): View
+    use FiltraListados;
+
+    public function index(Request $request): View
     {
+        $buscar = $this->texto($request);
+
         $proveedores = Proveedor::withCount('productos')
             ->where('activo', true)
+            ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
+                $w->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('telefono', 'like', "%{$buscar}%")
+                    ->orWhere('email', 'like', "%{$buscar}%")
+                    ->orWhere('direccion', 'like', "%{$buscar}%");
+            }))
             ->orderBy('nombre')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-
-        return view('proveedores.index', compact('proveedores'));
+        return view('proveedores.index', [
+            'proveedores' => $proveedores,
+            'hayFiltros' => $this->hayFiltros($request),
+        ]);
     }
 
 

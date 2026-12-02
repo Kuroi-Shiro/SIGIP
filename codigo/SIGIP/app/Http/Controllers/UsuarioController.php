@@ -5,19 +5,37 @@ namespace App\Http\Controllers;
 use App\Models\Usuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
+use App\Http\Controllers\Concerns\FiltraListados;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Http\Requests\ActualizarUsuarioRequest;
 use App\Http\Requests\GuardarUsuarioRequest;
 
 class UsuarioController extends Controller
 {
-    public function index(): View
-    {
-        $usuarios = Usuario::withCount(['movimientos', 'entregas'])
-            ->orderBy('nombre')
-            ->paginate(10);
+    use FiltraListados;
 
-        return view('usuarios.index', compact('usuarios'));
+    public function index(Request $request): View
+    {
+        $buscar = $this->texto($request);
+        $rol = $this->opcion($request, 'rol', ['Administrador', 'Empleado']);
+        $estado = $this->opcion($request, 'estado', ['activo', 'archivado']);
+
+        $usuarios = Usuario::withCount(['movimientos', 'entregas'])
+            ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
+                $w->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('email', 'like', "%{$buscar}%");
+            }))
+            ->when($rol !== null, fn ($q) => $q->where('rol', $rol))
+            ->when($estado !== null, fn ($q) => $q->where('activo', $estado === 'activo'))
+            ->orderBy('nombre')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('usuarios.index', [
+            'usuarios' => $usuarios,
+            'hayFiltros' => $this->hayFiltros($request),
+        ]);
     }
 
     public function create(): View

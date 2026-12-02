@@ -15,7 +15,11 @@
         <div>
             <h1 class="font-display text-2xl font-semibold mb-1">Movimientos</h1>
             <p class="text-sm text-muted">
-                {{ $movimientos->total() }} {{ $movimientos->total() === 1 ? 'movimiento registrado' : 'movimientos registrados' }}
+@if($hayFiltros)
+                    {{ $movimientos->total() }} {{ $movimientos->total() === 1 ? 'resultado' : 'resultados' }}
+                @else
+                    {{ $movimientos->total() }} {{ $movimientos->total() === 1 ? 'movimiento registrado' : 'movimientos registrados' }}
+                @endif
             </p>
         </div>
         <a href="{{ route('movimientos.create') }}"
@@ -32,6 +36,13 @@
             @endforeach
         </x-alert>
     @endif
+
+        <x-filtros :placeholder="'Producto, código, observaciones' . (auth()->user()->rol === 'Administrador' ? ' o usuario' : '') . '…'">
+        <x-filtro-select name="tipo" label="Tipo" todas="Todos" :opciones="['entrada' => 'Entrada', 'salida' => 'Salida']" />
+        <x-filtro-select name="estado" label="Estado" todas="Todos" :opciones="['activo' => 'Activo', 'cancelado' => 'Cancelado']" />
+        <x-filtro-fecha name="desde" label="Desde" />
+        <x-filtro-fecha name="hasta" label="Hasta" />
+    </x-filtros>
 
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -70,7 +81,7 @@
                             </td>
                             <td class="py-3 px-4 text-muted">{{ $movimiento->usuario->nombre ?? 'Sin usuario' }}</td>
                             <td class="py-3 px-4">
-                                @if(auth()->user()->rol === 'Administrador' && $movimiento->estado === 'activo')
+                                @if($movimiento->estado === 'activo')
                                     <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-success/10 text-success">Activo</span>
                                 @else
                                     <span class="text-xs px-2 py-0.5 rounded-full font-medium bg-muted/15 text-muted">Cancelado</span>
@@ -92,7 +103,11 @@
                     @empty
                         <tr>
                             <td colspan="8" class="py-12 text-sm text-center text-muted">
-                                No hay movimientos registrados.
+                                @if($hayFiltros)
+                                    No se encontraron resultados. <a href="{{ url()->current() }}" class="text-primary hover:underline">Limpiar filtros</a>
+                                @else
+                                    No hay movimientos registrados.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

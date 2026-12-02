@@ -7,19 +7,60 @@ use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Http\Controllers\Concerns\FiltraListados;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Http\Requests\ActualizarMovimientoRequest;
 use App\Http\Requests\GuardarMovimientoRequest;
 
 class MovimientoController extends Controller
 {
-    public function index(): View
-    {
-        $consulta = Movimiento::with(['producto', 'usuario']);
-        if (auth()->user()->rol !== 'Administrador') $consulta->where('usuario_id', auth()->id());
-        $movimientos = $consulta->orderByDesc('fecha_movimiento')->paginate(10);
+    use FiltraListados;
 
-        return view('movimientos.index', compact('movimientos'));
+    public function index(Request $request): View
+    {
+        $esAdmin = auth()->user()->rol === 'Administrador';
+
+        $buscar = $this->texto($request);
+        $tipo = $this->opcion($request, 'tipo', ['entrada', 'salida']);
+        $estado = $this->opcion($request, 'estado', ['activo', 'cancelado']);
+        $desde = $this->fecha($request, 'desde');
+        $hasta = $this->fecha($request, 'hasta');
+
+        $consulta = Movimiento::with(['producto', 'usuario']);
+
+        // El empleado solo ve sus propios movimientos; los filtros se aplican encima
+        if (! $esAdmin) {
+            $consulta->where('usuario_id', auth()->id());
+        }
+
+        $consulta
+            ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar, $esAdmin) {
+                $w->whereHas('producto', fn ($p) => $p->where(function ($x) use ($buscar) {
+                        $x->where('nombre', 'like', "%{$buscar}%")
+                            ->orWhere('codigo', 'like', "%{$buscar}%");
+                    }))
+                    ->orWhere('observaciones', 'like', "%{$buscar}%");
+
+                if (ctype_digit($buscar)) {
+                    $w->orWhere('id', (int) $buscar);
+                }
+
+                if ($esAdmin) {
+                    $w->orWhereHas('usuario', fn ($u) => $u->where('nombre', 'like', "%{$buscar}%"));
+                }
+            }))
+            ->when($tipo !== null, fn ($q) => $q->where('tipo', $tipo))
+            ->when($estado !== null, fn ($q) => $q->where('estado', $estado))
+            ->when($desde !== null, fn ($q) => $q->whereDate('fecha_movimiento', '>=', $desde))
+            ->when($hasta !== null, fn ($q) => $q->whereDate('fecha_movimiento', '<=', $hasta));
+
+        $movimientos = $consulta->orderByDesc('fecha_movimiento')->paginate(10)->withQueryString();
+
+        return view('movimientos.index', [
+            'movimientos' => $movimientos,
+            'hayFiltros' => $this->hayFiltros($request),
+        ]);
     }
 
 

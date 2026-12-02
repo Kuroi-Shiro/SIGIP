@@ -7,22 +7,50 @@ use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
 
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\Concerns\FiltraListados;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Http\Requests\ActualizarProductoRequest;
 use App\Http\Requests\GuardarProductoRequest;
 
 class ProductoController extends Controller
 {
-    public function index(): View
+    use FiltraListados;
+
+    public function index(Request $request): View
     {
-        $productos = Producto::with('categoria')
-            ->where('activo', true)
+        $buscar = $this->texto($request);
+        $categoriaId = $this->entero($request, 'categoria_id');
+        $stock = $this->opcion($request, 'stock', ['bajo', 'sin']);
+
+        // Búsqueda y categoría se aplican a activos y archivados
+        $aplicar = function ($consulta) use ($buscar, $categoriaId) {
+            $consulta->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
+                $w->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('codigo', 'like', "%{$buscar}%")
+                    ->orWhere('descripcion', 'like', "%{$buscar}%");
+            }));
+            $consulta->when($categoriaId !== null, fn ($q) => $q->where('categoria_id', $categoriaId));
+
+            return $consulta;
+        };
+
+        $productos = $aplicar(Producto::with('categoria')->where('activo', true))
+            ->when($stock === 'sin', fn ($q) => $q->where('stock_actual', 0))
+            ->when($stock === 'bajo', fn ($q) => $q->where('stock_actual', '>', 0)
+                ->whereColumn('stock_actual', '<=', 'stock_minimo'))
             ->orderBy('nombre')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        $archivados = Producto::where('activo', false)->get();
+        $archivados = $aplicar(Producto::where('activo', false))->orderBy('nombre')->get();
 
-        return view('productos.index', compact('productos', 'archivados'));
+        return view('productos.index', [
+            'productos' => $productos,
+            'archivados' => $archivados,
+            'categoriasFiltro' => Categoria::where('activo', true)->orderBy('nombre')->pluck('nombre', 'id'),
+            'hayFiltros' => $this->hayFiltros($request),
+        ]);
     }
 
     public function create(): View

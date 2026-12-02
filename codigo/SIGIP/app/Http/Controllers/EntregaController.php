@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Entrega;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
+use App\Http\Controllers\Concerns\FiltraListados;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Http\Requests\ActualizarEntregaRequest;
 use App\Http\Requests\GuardarEntregaRequest;
@@ -12,13 +14,49 @@ use Illuminate\Support\Facades\DB;
 
 class EntregaController extends Controller
 {
-    public function index(): View
-    {
-        $consulta = Entrega::with(['usuario', 'productos']);
-        if (auth()->user()->rol !== 'Administrador') $consulta->where('usuario_id', auth()->id());
-        $entregas = $consulta->orderByDesc('fecha_entrega')->paginate(10);
+    use FiltraListados;
 
-        return view('entregas.index', compact('entregas'));
+    public function index(Request $request): View
+    {
+        $esAdmin = auth()->user()->rol === 'Administrador';
+
+        $buscar = $this->texto($request);
+        $estado = $this->opcion($request, 'estado', ['pendiente', 'completado', 'cancelado']);
+        $desde = $this->fecha($request, 'desde');
+        $hasta = $this->fecha($request, 'hasta');
+        $responsable = $esAdmin ? $this->entero($request, 'usuario_id') : null;
+
+        $consulta = Entrega::with(['usuario', 'productos']);
+
+        // El empleado solo ve sus propias entregas; los filtros se aplican encima
+        if (! $esAdmin) {
+            $consulta->where('usuario_id', auth()->id());
+        }
+
+        $consulta
+            ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
+                $w->where('cliente', 'like', "%{$buscar}%")
+                    ->orWhere('destino', 'like', "%{$buscar}%")
+                    ->orWhere('telefono_cliente', 'like', "%{$buscar}%");
+
+                if (ctype_digit($buscar)) {
+                    $w->orWhere('id', (int) $buscar);
+                }
+            }))
+            ->when($estado !== null, fn ($q) => $q->where('estado', $estado))
+            ->when($responsable !== null, fn ($q) => $q->where('usuario_id', $responsable))
+            ->when($desde !== null, fn ($q) => $q->whereDate('fecha_entrega', '>=', $desde))
+            ->when($hasta !== null, fn ($q) => $q->whereDate('fecha_entrega', '<=', $hasta));
+
+        $entregas = $consulta->orderByDesc('fecha_entrega')->paginate(10)->withQueryString();
+
+        return view('entregas.index', [
+            'entregas' => $entregas,
+            'responsables' => $esAdmin
+                ? \App\Models\Usuario::orderBy('nombre')->pluck('nombre', 'usuario_id')
+                : collect(),
+            'hayFiltros' => $this->hayFiltros($request),
+        ]);
     }
 
 

@@ -14,7 +14,11 @@
         <div>
             <h1 class="font-display text-2xl font-semibold mb-1">Usuarios</h1>
             <p class="text-sm text-muted">
-                {{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuario registrado' : 'usuarios registrados' }}
+@if($hayFiltros)
+                    {{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'resultado' : 'resultados' }}
+                @else
+                    {{ $usuarios->total() }} {{ $usuarios->total() === 1 ? 'usuario registrado' : 'usuarios registrados' }}
+                @endif
             </p>
         </div>
         <a href="{{ route('usuarios.create') }}"
@@ -22,6 +26,11 @@
             + Nuevo usuario
         </a>
     </div>
+
+        <x-filtros placeholder="Nombre o correo…">
+        <x-filtro-select name="rol" label="Rol" todas="Todos" :opciones="['Administrador' => 'Administrador', 'Empleado' => 'Empleado']" />
+        <x-filtro-select name="estado" label="Estado" todas="Todos" :opciones="['activo' => 'Activo', 'archivado' => 'Archivado']" />
+    </x-filtros>
 
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -90,7 +99,11 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-12 text-sm text-center text-muted">
-                                No hay usuarios registrados.
+                                @if($hayFiltros)
+                                    No se encontraron resultados. <a href="{{ url()->current() }}" class="text-primary hover:underline">Limpiar filtros</a>
+                                @else
+                                    No hay usuarios registrados.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

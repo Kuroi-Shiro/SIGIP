@@ -8,15 +8,24 @@
             <div>
                 <h1 class="font-display text-2xl font-semibold mb-1">Productos</h1>
                 <p class="text-sm text-muted">
+@if($hayFiltros)
+                    {{ $productos->total() }} {{ $productos->total() === 1 ? 'resultado' : 'resultados' }}
+                @else
                     {{ $productos->total() }} {{ $productos->total() === 1 ? 'activo' : 'activos' }}
                     · {{ $archivados->count() }} {{ $archivados->count() === 1 ? 'archivado' : 'archivados' }}
+                @endif
                 </p>
             </div>
             @if(auth()->user()->rol === 'Administrador')
                 <a href="{{ route('productos.create') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">+ Nuevo producto</a>
             @endif
         </div>
-        <div class="bg-white border border-line rounded-xl overflow-hidden">
+            <x-filtros placeholder="Nombre, código o descripción…">
+        <x-filtro-select name="categoria_id" label="Categoría" todas="Todas" :opciones="$categoriasFiltro" />
+        <x-filtro-select name="stock" label="Stock" todas="Todo" :opciones="['bajo' => 'Stock bajo', 'sin' => 'Sin stock']" />
+    </x-filtros>
+
+    <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead>
@@ -66,7 +75,11 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-12 text-sm text-center text-muted">
-                                No hay productos activos.
+                                @if($hayFiltros)
+                                    No se encontraron resultados. <a href="{{ url()->current() }}" class="text-primary hover:underline">Limpiar filtros</a>
+                                @else
+                                    No hay productos activos.
+                                @endif
                             </td>
                         </tr>
                     @endforelse

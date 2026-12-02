@@ -15,7 +15,11 @@ $badges = [
         <div>
             <h1 class="font-display text-2xl font-semibold mb-1">Entregas</h1>
             <p class="text-sm text-muted">
-                {{ $entregas->total() }} {{ $entregas->total() === 1 ? 'entrega registrada' : 'entregas registradas' }}
+@if($hayFiltros)
+                    {{ $entregas->total() }} {{ $entregas->total() === 1 ? 'resultado' : 'resultados' }}
+                @else
+                    {{ $entregas->total() }} {{ $entregas->total() === 1 ? 'entrega registrada' : 'entregas registradas' }}
+                @endif
             </p>
         </div>
         <a href="{{ route('entregas.create') }}"
@@ -24,6 +28,15 @@ $badges = [
         </a>
     </div>
 
+
+        <x-filtros placeholder="Cliente, destino, teléfono o n.º de entrega…">
+        <x-filtro-select name="estado" label="Estado" todas="Todos" :opciones="['pendiente' => 'Pendiente', 'completado' => 'Completado', 'cancelado' => 'Cancelado']" />
+        @if(auth()->user()->rol === 'Administrador')
+            <x-filtro-select name="usuario_id" label="Responsable" todas="Todos" :opciones="$responsables" />
+        @endif
+        <x-filtro-fecha name="desde" label="Desde" />
+        <x-filtro-fecha name="hasta" label="Hasta" />
+    </x-filtros>
 
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -77,7 +90,11 @@ $badges = [
                     @empty
                     <tr>
                             <td colspan="7" class="py-12 text-sm text-center text-muted">
-                                No hay entregas registradas.
+                                @if($hayFiltros)
+                                    No se encontraron resultados. <a href="{{ url()->current() }}" class="text-primary hover:underline">Limpiar filtros</a>
+                                @else
+                                    No hay entregas registradas.
+                                @endif
                             </td>
                         </tr>
                     @endforelse
