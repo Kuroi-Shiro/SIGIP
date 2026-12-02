@@ -8,7 +8,7 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'));
+Route::view('/', 'welcome');
 Route::middleware(['auth', 'verified'])->group(function () {
  Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');
  Route::get('/productos',[ProductoController::class,'index'])->name('productos.index');
