@@ -9,8 +9,8 @@
     $registro = isset($exception) && $exception->getPrevious() instanceof \Illuminate\Database\Eloquent\ModelNotFoundException;
 @endphp
 @if($registro)
-    El registro que buscas no existe o fue eliminado.
+    El registro que busca no existe o fue eliminado.
 @else
-    La dirección que intentaste abrir no existe o fue movida. Revisa que esté bien escrita.
+    La dirección que intentó abrir no existe o fue movida. Revise que esté bien escrita.
 @endif
 @endsection

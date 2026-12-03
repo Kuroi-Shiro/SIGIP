@@ -16,12 +16,12 @@ class VerificarCorreoNotification extends VerifyEmail
         $minutos = (int) config('auth.verification.expire', 60);
 
         return (new MailMessage)
-            ->subject('Verifica tu correo - SIGIP')
+            ->subject('Verifique su correo - SIGIP')
             ->greeting('Hola')
-            ->line('Confirma tu dirección de correo electrónico para activar tu acceso a SIGIP.')
+            ->line('Confirme su dirección de correo electrónico para activar su acceso a SIGIP.')
             ->action('Verificar correo', $url)
             ->line("Este enlace será válido durante {$minutos} minutos.")
-            ->line('Si no esperabas este correo, puedes ignorarlo.')
+            ->line('Si no esperaba este correo, puede ignorarlo.')
             ->salutation('Saludos, equipo SIGIP - Spacio Muebles');
     }
 }

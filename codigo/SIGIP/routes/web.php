@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
  Route::put('/catalogo',[CatalogoController::class,'actualizar'])->name('catalogo.actualizar');
  Route::get('/productos',[ProductoController::class,'index'])->name('productos.index');
  Route::middleware('admin')->group(function () {
+  Route::put('/dashboard/estadisticas',[DashboardController::class,'guardarEstadisticas'])->name('dashboard.estadisticas');
   Route::get('/productos/create',[ProductoController::class,'create'])->name('productos.create');
   Route::post('/productos',[ProductoController::class,'store'])->name('productos.store');
   Route::get('/productos/{producto}/edit',[ProductoController::class,'edit'])->name('productos.edit');

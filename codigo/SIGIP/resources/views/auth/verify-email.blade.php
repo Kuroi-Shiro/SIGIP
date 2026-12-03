@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifica tu correo - SIGIP</title>
+    <title>Verifique su correo - SIGIP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -15,15 +15,15 @@
             <h1 class="mt-3 text-lg font-semibold">Spacio Muebles · SIGIP</h1>
         </header>
 
-        <h2 class="font-display text-2xl font-semibold">Verifica tu correo</h2>
+        <h2 class="font-display text-2xl font-semibold">Verifique su correo</h2>
         <p class="text-sm text-muted mt-2 mb-6">
-            Antes de usar el sistema, confirma tu dirección de correo haciendo clic en el enlace que te enviamos.
-            Si no lo encuentras, revisa la carpeta de spam o solicita uno nuevo.
+            Antes de usar el sistema, confirme su dirección de correo haciendo clic en el enlace que le enviamos.
+            Si no lo encuentra, revise la carpeta de spam o solicita uno nuevo.
         </p>
 
         @if (session('status') === 'verification-link-sent')
             <div class="bg-success/10 border border-success/30 text-success px-4 py-3 rounded-lg mb-4 text-sm">
-                Se envió un nuevo enlace de verificación a tu correo electrónico.
+                Se envió un nuevo enlace de verificación a su correo electrónico.
             </div>
         @endif
         @if ($errors->any())

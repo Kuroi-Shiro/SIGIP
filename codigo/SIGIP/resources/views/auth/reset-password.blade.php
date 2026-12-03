@@ -16,7 +16,7 @@
         </header>
 
         <h2 class="font-display text-2xl font-semibold">Crear nueva contraseña</h2>
-        <p class="text-sm text-muted mt-2 mb-6">Escribe tu nueva contraseña para recuperar el acceso a SIGIP.</p>
+        <p class="text-sm text-muted mt-2 mb-6">Escriba su nueva contraseña para recuperar el acceso a SIGIP.</p>
 
         @if ($errors->any())
             <div class="bg-danger/10 border border-danger/30 text-danger px-4 py-3 rounded-lg mb-4 text-sm">{{ $errors->first() }}</div>

@@ -105,7 +105,11 @@ class EntregaController extends Controller
 
     public function show(Entrega $entrega): View
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+        abort_unless(
+            auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(),
+            403,
+            'No cuenta con permisos para consultar esta entrega.'
+        );
 
         $entrega->load(['usuario', 'productos']);
 
@@ -116,7 +120,11 @@ class EntregaController extends Controller
 
     public function edit(Entrega $entrega): View
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+        abort_unless(
+            auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(),
+            403,
+            'No cuenta con permisos para modificar esta entrega.'
+        );
 
         $entrega->load('productos');
 
@@ -134,7 +142,11 @@ class EntregaController extends Controller
 
     public function update( ActualizarEntregaRequest $request, Entrega $entrega): RedirectResponse 
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+        abort_unless(
+            auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(),
+            403,
+            'No cuenta con permisos para modificar esta entrega.'
+        );
 
         $datos = $request->validated();
 
@@ -168,7 +180,7 @@ class EntregaController extends Controller
 
     public function destroy(Entrega $entrega): RedirectResponse
     {
-        abort_unless(auth()->user()->rol === 'Administrador', 403);
+        abort_unless(auth()->user()->rol === 'Administrador', 403, 'No cuenta con permisos para eliminar entregas.');
         $entrega->productos()->detach();
 
         $entrega->delete();

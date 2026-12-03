@@ -15,8 +15,8 @@
             <h1 class="mt-3 text-lg font-semibold">Spacio Muebles · SIGIP</h1>
         </header>
 
-        <h2 class="font-display text-2xl font-semibold">¿Olvidaste tu contraseña?</h2>
-        <p class="text-sm text-muted mt-2 mb-6">Escribe el correo asociado a tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
+        <h2 class="font-display text-2xl font-semibold">¿Olvidó su contraseña?</h2>
+        <p class="text-sm text-muted mt-2 mb-6">Escriba el correo asociado a su cuenta y le enviaremos un enlace para crear una contraseña nueva.</p>
 
         @if (session('status'))
             <div class="bg-success/10 border border-success/30 text-success px-4 py-3 rounded-lg mb-4 text-sm">{{ session('status') }}</div>

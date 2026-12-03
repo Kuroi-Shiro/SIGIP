@@ -110,7 +110,11 @@ class MovimientoController extends Controller
 
     public function show(Movimiento $movimiento): View
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $movimiento->usuario_id == auth()->id(), 403);
+        abort_unless(
+            auth()->user()->rol === 'Administrador' || $movimiento->usuario_id == auth()->id(),
+            403,
+            'No cuenta con permisos para consultar este movimiento.'
+        );
         $movimiento->load(['producto', 'usuario']);
 
         return view('movimientos.show', compact('movimiento'));

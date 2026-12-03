@@ -39,6 +39,7 @@ class Usuario extends Authenticatable implements MustVerifyEmail
         return [
             'activo' => 'boolean',
             'email_verified_at' => 'datetime',
+            'dashboard_estadisticas' => 'array',
             'password' => 'hashed',
         ];
     }

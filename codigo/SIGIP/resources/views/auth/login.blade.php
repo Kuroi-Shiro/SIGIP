@@ -23,7 +23,7 @@
 
         <div class="mb-8">
             <h2 class="font-display text-2xl font-semibold text-ink">Iniciar sesión</h2>
-            <p class="text-sm text-muted mt-1">Ingresa tus credenciales para continuar</p>
+            <p class="text-sm text-muted mt-1">Ingrese sus credenciales para continuar</p>
         </div>
 
         @if ($errors->any())
@@ -61,7 +61,7 @@
 
             <div class="text-right -mt-1">
                 <a href="{{ route('password.request') }}" class="text-sm font-medium text-primary hover:text-primary-dark">
-                    ¿Olvidaste tu contraseña?
+                    ¿Olvidó su contraseña?
                 </a>
             </div>
 

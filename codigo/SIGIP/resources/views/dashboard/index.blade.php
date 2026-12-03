@@ -24,16 +24,23 @@
     $movimientosRecientes   = $movimientosRecientes   ?? [];
     $alertasStock           = $alertasStock           ?? [];
 
+    // RF-33: estadísticas que el administrador eligió ver (por omisión, todas)
+    $estadisticasDisponibles   = $estadisticasDisponibles   ?? [];
+    $estadisticasSeleccionadas = $estadisticasSeleccionadas ?? array_keys($estadisticasDisponibles);
+    $ver = fn (string $clave) => in_array($clave, $estadisticasSeleccionadas, true);
+
     $totalAlertas = $stockBajo + $sinStock;
     $mesLargo = now()->locale('es')->isoFormat('MMMM YYYY');
     $mesCorto = ucfirst(rtrim(now()->locale('es')->isoFormat('MMM'), '.'));
 
     $kpis = [
-        ['etiqueta' => 'Productos activos',    'valor' => $productosActivos,    'detalle' => $sinStock . ' sin stock',                              'color' => 'text-ink'],
-        ['etiqueta' => 'Stock bajo',           'valor' => $totalAlertas,        'detalle' => 'requieren reabastecimiento',                          'color' => 'text-danger'],
-        ['etiqueta' => 'Entregas pendientes',  'valor' => $entregasPendientes,  'detalle' => $entregasCompletadas . ' completadas',                 'color' => 'text-warning'],
-        ['etiqueta' => 'Movimientos (' . $mesCorto . ')', 'valor' => $movimientosMes, 'detalle' => $entradasMes . ' entradas · ' . $salidasMes . ' salidas', 'color' => 'text-primary'],
+        ['clave' => 'kpi_productos',    'etiqueta' => 'Productos activos',    'valor' => $productosActivos,    'detalle' => $sinStock . ' sin stock',                              'color' => 'text-ink'],
+        ['clave' => 'kpi_stock_bajo',   'etiqueta' => 'Stock bajo',           'valor' => $totalAlertas,        'detalle' => 'requieren reabastecimiento',                          'color' => 'text-danger'],
+        ['clave' => 'kpi_entregas',     'etiqueta' => 'Entregas pendientes',  'valor' => $entregasPendientes,  'detalle' => $entregasCompletadas . ' completadas',                 'color' => 'text-warning'],
+        ['clave' => 'kpi_movimientos', 'etiqueta' => 'Movimientos (' . $mesCorto . ')', 'valor' => $movimientosMes, 'detalle' => $entradasMes . ' entradas · ' . $salidasMes . ' salidas', 'color' => 'text-primary'],
     ];
+
+    $kpis = array_values(array_filter($kpis, fn ($k) => $ver($k['clave'])));
 
     // Gráfica de barras
     $maxBarra = max(1, collect($movimientosPorMes)->flatMap(fn ($m) => [$m['entradas'], $m['salidas']])->max());
@@ -55,7 +62,7 @@
 <div class="flex flex-col gap-6">
 @if(!($esAdmin ?? auth()->user()->rol === 'Administrador'))
     <div><h1 class="font-display text-2xl font-semibold mb-1">Mi resumen</h1>
-    <p class="text-sm text-muted">Información de tus actividades y del inventario disponible.</p></div>
+    <p class="text-sm text-muted">Información de sus actividades y del inventario disponible.</p></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         @foreach([
             ['Productos disponibles', $productosActivos ?? 0],
@@ -79,7 +86,7 @@
                 <span class="text-xs text-muted">{{ ucfirst($entrega->estado) }}</span>
             </div>
         @empty
-            <p class="text-sm text-muted py-3">Todavía no tienes entregas registradas.</p>
+            <p class="text-sm text-muted py-3">Todavía no tiene entregas registradas.</p>
         @endforelse
     </div>
 @else
@@ -90,7 +97,50 @@
         <p class="text-sm text-muted">Resumen general del sistema — {{ $mesLargo }}</p>
     </div>
 
+    {{-- Personalizar estadísticas (RF-33) --}}
+    <details class="bg-white border border-line rounded-xl" @if($errors->has('estadisticas') || $errors->has('estadisticas.*')) open @endif>
+        <summary class="cursor-pointer select-none px-5 py-3 text-sm font-medium flex items-center justify-between">
+            <span>Personalizar estadísticas</span>
+            <span class="text-xs text-muted">{{ count($estadisticasSeleccionadas) }} de {{ count($estadisticasDisponibles) }} visibles</span>
+        </summary>
+
+        <form method="POST" action="{{ route('dashboard.estadisticas') }}" class="px-5 pb-5 pt-1 flex flex-col gap-4">
+            @csrf
+            @method('PUT')
+
+            <p class="text-xs text-muted">Elija qué estadísticas desea ver en su dashboard. Su selección se guarda para sus próximas visitas.</p>
+
+            @if($errors->has('estadisticas') || $errors->has('estadisticas.*'))
+                <div class="bg-danger/10 border border-danger/30 text-danger px-4 py-3 rounded-lg text-sm">
+                    {{ $errors->first('estadisticas') ?: $errors->first('estadisticas.*') }}
+                </div>
+            @endif
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                @foreach($estadisticasDisponibles as $clave => $etiqueta)
+                    <label class="flex items-center gap-2 text-sm border border-line rounded-lg px-3 py-2 cursor-pointer hover:border-muted">
+                        <input type="checkbox" name="estadisticas[]" value="{{ $clave }}"
+                               @checked(is_array(old('estadisticas')) ? in_array($clave, old('estadisticas'), true) : $ver($clave))>
+                        <span>{{ $etiqueta }}</span>
+                    </label>
+                @endforeach
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="submit"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">
+                    Guardar selección
+                </button>
+                <button type="submit" name="restablecer" value="1"
+                        class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-muted transition-colors">
+                    Mostrar todas
+                </button>
+            </div>
+        </form>
+    </details>
+
     {{-- KPIs --}}
+    @if(count($kpis) > 0)
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         @foreach($kpis as $kpi)
             <div class="bg-white border border-line rounded-xl p-5 flex flex-col gap-1">
@@ -100,12 +150,15 @@
             </div>
         @endforeach
     </div>
+    @endif
 
     {{-- Gráficas --}}
+    @if($ver('grafica_movimientos') || $ver('grafica_categorias'))
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
 
         {{-- Barras --}}
-        <div class="lg:col-span-3 bg-white border border-line rounded-xl p-5">
+        @if($ver('grafica_movimientos'))
+        <div class="{{ $ver('grafica_categorias') ? 'lg:col-span-3' : 'lg:col-span-5' }} bg-white border border-line rounded-xl p-5">
             <div class="mb-4">
                 <div class="font-semibold text-sm">Movimientos por mes</div>
                 <div class="text-xs text-muted">Entradas vs. salidas — últimos 6 meses</div>
@@ -148,8 +201,11 @@
             </div>
         </div>
 
+        @endif
+
         {{-- Dona --}}
-        <div class="lg:col-span-2 bg-white border border-line rounded-xl p-5">
+        @if($ver('grafica_categorias'))
+        <div class="{{ $ver('grafica_movimientos') ? 'lg:col-span-2' : 'lg:col-span-5' }} bg-white border border-line rounded-xl p-5">
             <div class="mb-4">
                 <div class="font-semibold text-sm">Productos por categoría</div>
                 <div class="text-xs text-muted">Distribución del catálogo</div>
@@ -177,12 +233,16 @@
                 @endforeach
             </div>
         </div>
+        @endif
     </div>
+    @endif
 
     {{-- Tablas inferiores --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    @if($ver('movimientos_recientes') || $ver('alertas_stock'))
+    <div class="grid grid-cols-1 {{ $ver('movimientos_recientes') && $ver('alertas_stock') ? 'lg:grid-cols-2' : '' }} gap-4">
 
         {{-- Movimientos recientes --}}
+        @if($ver('movimientos_recientes'))
         <div class="bg-white border border-line rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
                 <div class="font-semibold text-sm">Movimientos recientes</div>
@@ -215,7 +275,10 @@
             </div>
         </div>
 
+        @endif
+
         {{-- Alertas de stock --}}
+        @if($ver('alertas_stock'))
         <div class="bg-white border border-line rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
                 <div class="font-semibold text-sm">Alertas de stock</div>
@@ -245,7 +308,9 @@
                 @endforelse
             </div>
         </div>
+        @endif
     </div>
+    @endif
 @endif
 </div>
 @endsection

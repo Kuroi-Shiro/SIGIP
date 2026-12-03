@@ -97,7 +97,7 @@ class FortifyServiceProvider extends ServiceProvider
             // Solo se informa después de validar la contraseña.
             if (! $usuario->activo) {
                 throw ValidationException::withMessages([
-                    $campo => 'Tu cuenta se encuentra deshabilitada. Contacta al administrador.',
+                    $campo => 'Su cuenta se encuentra deshabilitada.',
                 ]);
             }
 

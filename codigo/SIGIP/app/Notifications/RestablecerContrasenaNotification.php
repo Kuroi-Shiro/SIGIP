@@ -39,10 +39,10 @@ class RestablecerContrasenaNotification extends Notification
         return (new MailMessage)
             ->subject('Restablecer contraseña - SIGIP')
             ->greeting('Hola, ' . ($notifiable->nombre ?? ''))
-            ->line('Recibimos una solicitud para restablecer la contraseña de tu cuenta de SIGIP.')
+            ->line('Recibimos una solicitud para restablecer la contraseña de su cuenta de SIGIP.')
             ->action('Restablecer contraseña', $url)
             ->line("Este enlace será válido durante {$minutos} minutos.")
-            ->line('Si no solicitaste este cambio, puedes ignorar este correo. Tu contraseña seguirá siendo la misma.')
+            ->line('Si no solicitó este cambio, puede ignorar este correo. Su contraseña seguirá siendo la misma.')
             ->salutation('Saludos, equipo SIGIP - Spacio Muebles');
     }
 }

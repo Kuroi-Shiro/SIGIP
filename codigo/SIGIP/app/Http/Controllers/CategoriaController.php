@@ -143,7 +143,7 @@ class CategoriaController extends Controller
         // SQLSTATE 23000 = violación de integridad (p. ej. nombre duplicado por doble envío)
         $mensaje = ($e instanceof QueryException && $e->getCode() === '23000')
             ? 'No se pudo completar la operación porque entra en conflicto con otros datos (por ejemplo, un nombre ya registrado).'
-            : "Ocurrió un error al {$accion} la categoría. Intenta de nuevo.";
+            : "Ocurrió un error al {$accion} la categoría. Inténtelo de nuevo.";
 
         return back()->withInput()->with('error', $mensaje);
     }

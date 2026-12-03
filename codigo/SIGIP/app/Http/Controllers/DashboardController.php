@@ -5,24 +5,42 @@ namespace App\Http\Controllers;
 use App\Models\Entrega;
 use App\Models\Movimiento;
 use App\Models\Producto;
+use App\Models\Usuario;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /**
+     * RF-33: estadísticas que el administrador puede mostrar u ocultar en su dashboard.
+     * clave => etiqueta (la que ve en el formulario de personalización).
+     */
+    public const ESTADISTICAS = [
+        'kpi_productos' => 'Productos activos',
+        'kpi_stock_bajo' => 'Stock bajo',
+        'kpi_entregas' => 'Entregas pendientes y completadas',
+        'kpi_movimientos' => 'Movimientos del mes',
+        'grafica_movimientos' => 'Gráfica de movimientos por mes',
+        'grafica_categorias' => 'Productos por categoría',
+        'movimientos_recientes' => 'Movimientos recientes',
+        'alertas_stock' => 'Alertas de stock',
+    ];
+
     public function index(Request $request): View
     {
         $usuario = $request->user();
 
         return $usuario->rol === 'Administrador'
-            ? $this->vistaAdministrador()
+            ? $this->vistaAdministrador($usuario)
             : $this->vistaEmpleado($usuario->usuario_id);
     }
 
     /**
      * Dashboard del administrador: todo el sistema, con datos reales.
      */
-    private function vistaAdministrador(): View
+    private function vistaAdministrador(Usuario $usuario): View
     {
         $productosActivos = Producto::where('activo', true)->count();
         $sinStock = Producto::where('activo', true)->where('stock_actual', 0)->count();
@@ -43,6 +61,8 @@ class DashboardController extends Controller
 
         return view('dashboard.index', [
             'esAdmin' => true,
+            'estadisticasDisponibles' => self::ESTADISTICAS,
+            'estadisticasSeleccionadas' => $this->estadisticasSeleccionadas($usuario),
             'productosActivos' => $productosActivos,
             'sinStock' => $sinStock,
             'stockBajo' => $stockBajo,
@@ -56,6 +76,62 @@ class DashboardController extends Controller
             'movimientosRecientes' => $this->movimientosRecientes(),
             'alertasStock' => $this->alertasStock(),
         ]);
+    }
+
+    /**
+     * RF-33: guarda las estadísticas que el administrador quiere ver en su dashboard.
+     * Con «restablecer» vuelve a mostrar todas.
+     */
+    public function guardarEstadisticas(Request $request): RedirectResponse
+    {
+        abort_unless(
+            $request->user()->rol === 'Administrador',
+            403,
+            'No cuenta con permisos para personalizar el dashboard.'
+        );
+
+        if ($request->boolean('restablecer')) {
+            $request->user()->forceFill(['dashboard_estadisticas' => null])->save();
+
+            return redirect()->route('dashboard')->with('exito', 'Se muestran todas las estadísticas.');
+        }
+
+        $datos = $request->validate([
+            'estadisticas' => ['required', 'array', 'min:1'],
+            'estadisticas.*' => ['string', 'distinct', Rule::in(array_keys(self::ESTADISTICAS))],
+        ], [
+            'estadisticas.required' => 'Seleccione al menos una estadística para mostrar.',
+            'estadisticas.min' => 'Seleccione al menos una estadística para mostrar.',
+            'estadisticas.array' => 'La selección de estadísticas no es válida.',
+            'estadisticas.*.in' => 'Una de las estadísticas seleccionadas no es válida.',
+            'estadisticas.*.distinct' => 'La selección contiene estadísticas repetidas.',
+            'estadisticas.*.string' => 'La selección de estadísticas no es válida.',
+        ]);
+
+        // Se guarda en el orden del catálogo, sin depender del orden en que llegaron
+        $elegidas = array_values(array_intersect(array_keys(self::ESTADISTICAS), $datos['estadisticas']));
+
+        $request->user()->forceFill(['dashboard_estadisticas' => $elegidas])->save();
+
+        return redirect()->route('dashboard')->with('exito', 'Dashboard actualizado.');
+    }
+
+    /**
+     * Estadísticas visibles: las guardadas por el administrador (solo claves válidas),
+     * o todas si nunca personalizó o su selección quedó vacía.
+     */
+    private function estadisticasSeleccionadas(Usuario $usuario): array
+    {
+        $todas = array_keys(self::ESTADISTICAS);
+        $guardadas = $usuario->dashboard_estadisticas;
+
+        if (! is_array($guardadas)) {
+            return $todas;
+        }
+
+        $validas = array_values(array_intersect($todas, $guardadas));
+
+        return $validas === [] ? $todas : $validas;
     }
 
     /**
