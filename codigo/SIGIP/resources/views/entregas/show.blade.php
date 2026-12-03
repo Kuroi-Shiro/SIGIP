@@ -23,6 +23,8 @@
         <div class="flex items-center gap-2">
             <a href="{{ route('entregas.index') }}"
                class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:bg-white transition-colors">← Volver</a>
+            <a href="{{ route('entregas.reporte.pdf', ['ids' => [$entrega->id], 'seleccion' => 1]) }}"
+               class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-ink bg-white hover:border-muted transition-colors">↓ Reporte PDF</a>
             <a href="{{ route('entregas.edit', $entrega) }}"
                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">Editar</a>
 

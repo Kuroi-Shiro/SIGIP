@@ -3,6 +3,7 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EntregaController;
+use App\Http\Controllers\EntregaReporteController;
 use App\Http\Controllers\MovimientoController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProveedorController;
@@ -50,6 +51,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
   Route::put('/movimientos/{movimiento}',[MovimientoController::class,'update'])->name('movimientos.update');
   Route::patch('/movimientos/{movimiento}/cancelar',[MovimientoController::class,'cancelar'])->name('movimientos.cancelar');
  });
+ // IMPORTANTE: antes del resource, para que /entregas/reporte no se tome como /entregas/{entrega}
+ Route::get('/entregas/reporte',[EntregaReporteController::class,'index'])->name('entregas.reporte');
+ Route::get('/entregas/reporte/pdf',[EntregaReporteController::class,'pdf'])->name('entregas.reporte.pdf');
  Route::resource('entregas',EntregaController::class)->except('destroy');
  Route::delete('/entregas/{entrega}',[EntregaController::class,'destroy'])->middleware('admin')->name('entregas.destroy');
 });

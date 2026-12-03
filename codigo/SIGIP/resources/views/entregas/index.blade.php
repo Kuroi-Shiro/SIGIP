@@ -22,10 +22,16 @@ $badges = [
                 @endif
             </p>
         </div>
-        <a href="{{ route('entregas.create') }}"
-           class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">
-            + Nueva entrega
-        </a>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('entregas.reporte', request()->except('page')) }}"
+               class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-ink bg-white hover:border-muted transition-colors">
+                Reporte
+            </a>
+            <a href="{{ route('entregas.create') }}"
+               class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">
+                + Nueva entrega
+            </a>
+        </div>
     </div>
 
 
