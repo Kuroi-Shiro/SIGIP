@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraListados;
+use App\Http\Requests\ActualizarMovimientoRequest;
+use App\Http\Requests\GuardarMovimientoRequest;
+use App\Jobs\EnviarAlertaStockBajo;
 use App\Models\Movimiento;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Http\Controllers\Concerns\FiltraListados;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
-use App\Http\Requests\ActualizarMovimientoRequest;
-use App\Http\Requests\GuardarMovimientoRequest;
 
 class MovimientoController extends Controller
 {
@@ -29,7 +30,7 @@ class MovimientoController extends Controller
 
         $consulta = Movimiento::with(['producto', 'usuario']);
 
-        // El empleado solo ve sus propios movimientos; los filtros se aplican encima
+
         if (! $esAdmin) {
             $consulta->where('usuario_id', auth()->id());
         }
@@ -37,9 +38,9 @@ class MovimientoController extends Controller
         $consulta
             ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar, $esAdmin) {
                 $w->whereHas('producto', fn ($p) => $p->where(function ($x) use ($buscar) {
-                        $x->where('nombre', 'like', "%{$buscar}%")
-                            ->orWhere('codigo', 'like', "%{$buscar}%");
-                    }))
+                    $x->where('nombre', 'like', "%{$buscar}%")
+                        ->orWhere('codigo', 'like', "%{$buscar}%");
+                }))
                     ->orWhere('observaciones', 'like', "%{$buscar}%");
 
                 if (ctype_digit($buscar)) {
@@ -47,7 +48,10 @@ class MovimientoController extends Controller
                 }
 
                 if ($esAdmin) {
-                    $w->orWhereHas('usuario', fn ($u) => $u->where('nombre', 'like', "%{$buscar}%"));
+                    $w->orWhereHas(
+                        'usuario',
+                        fn ($u) => $u->where('nombre', 'like', "%{$buscar}%")
+                    );
                 }
             }))
             ->when($tipo !== null, fn ($q) => $q->where('tipo', $tipo))
@@ -55,15 +59,16 @@ class MovimientoController extends Controller
             ->when($desde !== null, fn ($q) => $q->whereDate('fecha_movimiento', '>=', $desde))
             ->when($hasta !== null, fn ($q) => $q->whereDate('fecha_movimiento', '<=', $hasta));
 
-        $movimientos = $consulta->orderByDesc('fecha_movimiento')->paginate(10)->withQueryString();
+        $movimientos = $consulta
+            ->orderByDesc('fecha_movimiento')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('movimientos.index', [
             'movimientos' => $movimientos,
             'hayFiltros' => $this->hayFiltros($request),
         ]);
     }
-
-
 
     public function create(): View
     {
@@ -73,8 +78,6 @@ class MovimientoController extends Controller
 
         return view('movimientos.create', compact('productos'));
     }
-
-
 
     public function store(GuardarMovimientoRequest $request): RedirectResponse
     {
@@ -99,6 +102,8 @@ class MovimientoController extends Controller
                 'observaciones' => $datos['observaciones'] ?? null,
                 'fecha_movimiento' => $datos['fecha_movimiento'] ?? now(),
             ]);
+
+            $this->programarAlertasStockBajo([$producto->id]);
         });
 
         return redirect()
@@ -106,17 +111,18 @@ class MovimientoController extends Controller
             ->with('exito', 'Movimiento registrado correctamente.');
     }
 
-
-
     public function show(Movimiento $movimiento): View
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $movimiento->usuario_id == auth()->id(), 403);
+        abort_unless(
+            auth()->user()->rol === 'Administrador'
+            || $movimiento->usuario_id == auth()->id(),
+            403
+        );
+
         $movimiento->load(['producto', 'usuario']);
 
         return view('movimientos.show', compact('movimiento'));
     }
-
-
 
     public function edit(Movimiento $movimiento): View
     {
@@ -130,10 +136,10 @@ class MovimientoController extends Controller
         );
     }
 
-
-
-    public function update( ActualizarMovimientoRequest $request, Movimiento $movimiento): RedirectResponse 
-    {
+    public function update(
+        ActualizarMovimientoRequest $request,
+        Movimiento $movimiento
+    ): RedirectResponse {
         $datos = $request->validated();
 
         DB::transaction(function () use ($datos, $movimiento) {
@@ -168,14 +174,17 @@ class MovimientoController extends Controller
                 'observaciones' => $datos['observaciones'] ?? null,
                 'fecha_movimiento' => $datos['fecha_movimiento'],
             ]);
+
+            $this->programarAlertasStockBajo([
+                $productoAnterior->id,
+                $productoNuevo->id,
+            ]);
         });
 
         return redirect()
             ->route('movimientos.index')
             ->with('exito', 'Movimiento actualizado correctamente.');
     }
-
-
 
     public function cancelar(Movimiento $movimiento): RedirectResponse
     {
@@ -198,14 +207,14 @@ class MovimientoController extends Controller
             $movimiento->update([
                 'estado' => 'cancelado',
             ]);
+
+            $this->programarAlertasStockBajo([$producto->id]);
         });
 
         return redirect()
             ->route('movimientos.index')
             ->with('exito', 'Movimiento cancelado correctamente.');
     }
-
-
 
     private function aplicarMovimiento(
         Producto $producto,
@@ -229,8 +238,6 @@ class MovimientoController extends Controller
         }
     }
 
-    
-
     private function revertirMovimiento(
         Producto $producto,
         string $tipo,
@@ -250,6 +257,23 @@ class MovimientoController extends Controller
 
         if ($tipo === 'salida') {
             $producto->increment('stock_actual', $cantidad);
+        }
+    }
+
+
+    private function programarAlertasStockBajo(array $productoIds): void
+    {
+        $productoIds = array_unique($productoIds);
+
+        $productos = Producto::query()
+            ->whereIn('id', $productoIds)
+            ->get();
+
+        foreach ($productos as $producto) {
+            if ($producto->stock_actual <= $producto->stock_minimo) {
+                EnviarAlertaStockBajo::dispatch($producto->id)
+                    ->afterCommit();
+            }
         }
     }
 }
