@@ -50,9 +50,9 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 
 ## 6. Requerimientos funcionales
 
-| ID | Módulo | Nombre | Rol | Descripción del requerimiento | Prioridad |
-| --- | --- | --- | --- | --- | --- |
-| **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible |
+| ID | Módulo | Nombre | Rol | Descripción del requerimiento | Prioridad | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | 
 | **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible |
 | **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible |
 | **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible |
