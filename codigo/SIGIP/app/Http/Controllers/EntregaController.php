@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Entrega;
-use App\Models\Producto;
-use Illuminate\Http\RedirectResponse;
 use App\Http\Controllers\Concerns\FiltraListados;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use App\Http\Requests\ActualizarEntregaRequest;
 use App\Http\Requests\GuardarEntregaRequest;
+use App\Models\Entrega;
+use App\Models\Producto;
+use App\Models\Usuario;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class EntregaController extends Controller
 {
@@ -18,17 +20,25 @@ class EntregaController extends Controller
 
     public function index(Request $request): View
     {
+        Gate::authorize('viewAny', Entrega::class);
+
         $esAdmin = auth()->user()->rol === 'Administrador';
 
         $buscar = $this->texto($request);
-        $estado = $this->opcion($request, 'estado', ['pendiente', 'completado', 'cancelado']);
+        $estado = $this->opcion(
+            $request,
+            'estado',
+            ['pendiente', 'completado', 'cancelado']
+        );
         $desde = $this->fecha($request, 'desde');
         $hasta = $this->fecha($request, 'hasta');
-        $responsable = $esAdmin ? $this->entero($request, 'usuario_id') : null;
+        $responsable = $esAdmin
+            ? $this->entero($request, 'usuario_id')
+            : null;
 
         $consulta = Entrega::with(['usuario', 'productos']);
 
-        // El empleado solo ve sus propias entregas; los filtros se aplican encima
+        // El empleado solo ve sus propias entregas; los filtros se aplican encima.
         if (! $esAdmin) {
             $consulta->where('usuario_id', auth()->id());
         }
@@ -48,18 +58,19 @@ class EntregaController extends Controller
             ->when($desde !== null, fn ($q) => $q->whereDate('fecha_entrega', '>=', $desde))
             ->when($hasta !== null, fn ($q) => $q->whereDate('fecha_entrega', '<=', $hasta));
 
-        $entregas = $consulta->orderByDesc('fecha_entrega')->paginate(10)->withQueryString();
+        $entregas = $consulta
+            ->orderByDesc('fecha_entrega')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('entregas.index', [
             'entregas' => $entregas,
             'responsables' => $esAdmin
-                ? \App\Models\Usuario::orderBy('nombre')->pluck('nombre', 'usuario_id')
+                ? Usuario::orderBy('nombre')->pluck('nombre', 'usuario_id')
                 : collect(),
             'hayFiltros' => $this->hayFiltros($request),
         ]);
     }
-
-
 
     public function create(): View
     {
@@ -70,11 +81,10 @@ class EntregaController extends Controller
         return view('entregas.create', compact('productos'));
     }
 
-
-
     public function store(GuardarEntregaRequest $request): RedirectResponse
     {
         $datos = $request->validated();
+
         if (auth()->user()->rol !== 'Administrador') {
             $datos['usuario_id'] = auth()->id();
         }
@@ -101,22 +111,18 @@ class EntregaController extends Controller
             ->with('exito', 'Entrega registrada correctamente.');
     }
 
-
-
     public function show(Entrega $entrega): View
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+        Gate::authorize('view', $entrega);
 
         $entrega->load(['usuario', 'productos']);
 
         return view('entregas.show', compact('entrega'));
     }
 
-
-
     public function edit(Entrega $entrega): View
     {
-        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+        Gate::authorize('update', $entrega);
 
         $entrega->load('productos');
 
@@ -130,11 +136,11 @@ class EntregaController extends Controller
         );
     }
 
-
-
-    public function update( ActualizarEntregaRequest $request, Entrega $entrega): RedirectResponse 
-    {
-        abort_unless(auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(), 403);
+    public function update(
+        ActualizarEntregaRequest $request,
+        Entrega $entrega
+    ): RedirectResponse {
+        Gate::authorize('update', $entrega);
 
         $datos = $request->validated();
 
@@ -164,11 +170,10 @@ class EntregaController extends Controller
             ->with('exito', 'Entrega actualizada correctamente.');
     }
 
-
-
     public function destroy(Entrega $entrega): RedirectResponse
     {
-        abort_unless(auth()->user()->rol === 'Administrador', 403);
+        Gate::authorize('delete', $entrega);
+
         $entrega->productos()->detach();
 
         $entrega->delete();

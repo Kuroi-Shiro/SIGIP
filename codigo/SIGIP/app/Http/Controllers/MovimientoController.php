@@ -11,6 +11,7 @@ use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -20,6 +21,8 @@ class MovimientoController extends Controller
 
     public function index(Request $request): View
     {
+        Gate::authorize('viewAny', Movimiento::class);
+
         $esAdmin = auth()->user()->rol === 'Administrador';
 
         $buscar = $this->texto($request);
@@ -30,7 +33,7 @@ class MovimientoController extends Controller
 
         $consulta = Movimiento::with(['producto', 'usuario']);
 
-
+        // El empleado solo ve sus propios movimientos; los filtros se aplican encima.
         if (! $esAdmin) {
             $consulta->where('usuario_id', auth()->id());
         }
@@ -113,11 +116,7 @@ class MovimientoController extends Controller
 
     public function show(Movimiento $movimiento): View
     {
-        abort_unless(
-            auth()->user()->rol === 'Administrador'
-            || $movimiento->usuario_id == auth()->id(),
-            403
-        );
+        Gate::authorize('view', $movimiento);
 
         $movimiento->load(['producto', 'usuario']);
 
@@ -126,6 +125,8 @@ class MovimientoController extends Controller
 
     public function edit(Movimiento $movimiento): View
     {
+        Gate::authorize('update', $movimiento);
+
         $productos = Producto::where('activo', true)
             ->orderBy('nombre')
             ->get();
@@ -140,6 +141,8 @@ class MovimientoController extends Controller
         ActualizarMovimientoRequest $request,
         Movimiento $movimiento
     ): RedirectResponse {
+        Gate::authorize('update', $movimiento);
+
         $datos = $request->validated();
 
         DB::transaction(function () use ($datos, $movimiento) {
@@ -188,6 +191,8 @@ class MovimientoController extends Controller
 
     public function cancelar(Movimiento $movimiento): RedirectResponse
     {
+        Gate::authorize('cancelar', $movimiento);
+
         DB::transaction(function () use ($movimiento) {
             if ($movimiento->estado === 'cancelado') {
                 throw ValidationException::withMessages([
@@ -259,7 +264,6 @@ class MovimientoController extends Controller
             $producto->increment('stock_actual', $cantidad);
         }
     }
-
 
     private function programarAlertasStockBajo(array $productoIds): void
     {

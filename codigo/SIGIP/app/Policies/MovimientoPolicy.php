@@ -7,9 +7,12 @@ use App\Models\Usuario;
 
 class MovimientoPolicy
 {
-
     public function before(Usuario $usuario, string $ability): bool|null
     {
+        if (! $usuario->activo) {
+            return false;
+        }
+
         if ($usuario->rol === 'Administrador') {
             return true;
         }
@@ -19,9 +22,8 @@ class MovimientoPolicy
 
     public function viewAny(Usuario $usuario): bool
     {
-        return $usuario->activo;
+        return true;
     }
-
 
     public function view(Usuario $usuario, Movimiento $movimiento): bool
     {
