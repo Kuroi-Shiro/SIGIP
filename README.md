@@ -6,6 +6,14 @@
 - [23410283 - Daniel Omar Soto Jiménez]
 - [23410295 - Omar Gerardo López Alvarado]
 
+**URL pública:** .
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | admin@sigip.com | password1237 |
+| Empleado | usuario@sigip.com | password1237 |
+
+**Documentación de la API:** `.` (solo administradores)
 ---
 
 ## 1. Idea general
