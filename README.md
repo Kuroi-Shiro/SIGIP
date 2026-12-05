@@ -52,48 +52,48 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 
 | ID | Módulo | Nombre | Rol | Descripción del requerimiento | Prioridad | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | 
-| **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible |
-| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible |
-| **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible |
-| **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible |
-| **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible |
-| **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible |
-| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible |
-| **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible |
-| **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible |
-| **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible |
-| **RF-12** | Productos | Consultar catálogo | Administrador, Empleado | El sistema permitirá buscar o filtrar productos por nombre o categoría | Imprescindible |
-| **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible |
-| **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible |
-| **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible |
-| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible |
-| **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible |
-| **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible |
-| **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible |
-| **RF-20** | Movimientos | Registrar entrada de mercancía | Administrador, Empleado | El sistema permitirá registrar una entrada de mercancía y actualiza el inventario actual automáticamente. | Imprescindible |
-| **RF-21** | Movimientos | Registrar salida de mercancía | Administrador, Empleado | El sistema permitirá marcar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-22** | Movimientos | Cancelar entrada de mercancía | Administrador, Empleado | El sistema permitirá cancelar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-23** | Movimientos | Cancelar salida de mercancía | Administrador, Empleado | El sistema permitirá cancelar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-24** | Movimientos | Modificar entrada de mercancía | Administrador, Empleado | El sistema permitirá modificar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-25** | Movimientos | Modificar salida de mercancía | Administrador, Empleado | El sistema permitirá modificar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-26** | Movimientos | Consultar entrada de mercancía | Administrador, Empleado | El sistema permitirá consultar las entradas de mercancía y filtrarlas según sus datos | Imprescindible |
-| **RF-27** | Movimientos | Consultar salida de mercancía | Administrador, Empleado | El sistema permitirá consultar las salidas de mercancía y filtrarlas según sus datos | Imprescindible |
-| **RF-28** | Entregas | Crear entrega | Administrador, Empleado | El sistema permitirá crear una entrega, seleccionando productos, cantidades, destino, cliente y estado. | Imprescindible |
-| **RF-29** | Entregas | Modificar entrega | Administrador, Empleado | El sistema permitirá actualizar la información y el estado de una entrega | Imprescindible |
-| **RF-30** | Entregas | Eliminar entrega | Administrador | El sistema permitirá eliminar una entrega ya registrada | Imprescindible |
-| **RF-31** | Entregas | Consultar entrega | Administrador, Empleado | El sistema permitirá consultar una entrega ya registrada según sus datos | Imprescindible |
-| **RF-32** | Entregas | Validar disponibilidad de stock | Sistema | El sistema impedirá crear una entrega si no hay suficiente inventario del producto a entregar | Imprescindible |
-| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible |
-| **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible |
-| **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible |
-| **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible |
-| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible |
-| **RF-38** | Categorías | Consultar categoría | Administrador, Empleado | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible |
-| **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en un formato apto para ser usado de manera externa | Imprescindible |
-| **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en un formato apto para ser usado de manera externa | Imprescindible |
-| **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible |
-| **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible |
+| **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | Implementado |
+| **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible | Implementado |
+| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible | Implementado |
+| **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible | Implementado |
+| **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible | Implementado |
+| **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible | Implementado |
+| **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible | Implementado |
+| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible | Implementado |
+| **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible | Implementado |
+| **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
+| **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible | Implementado |
+| **RF-12** | Productos | Consultar catálogo | Administrador, Empleado | El sistema permitirá buscar o filtrar productos por nombre o categoría | Imprescindible | Implementado |
+| **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible | Implementado |
+| **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible | Implementado |
+| **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible | Implementado |
+| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible | Implementado |
+| **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible | Implementado |
+| **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
+| **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible | Implementado |
+| **RF-20** | Movimientos | Registrar entrada de mercancía | Administrador, Empleado | El sistema permitirá registrar una entrada de mercancía y actualiza el inventario actual automáticamente. | Imprescindible | Implementado |
+| **RF-21** | Movimientos | Registrar salida de mercancía | Administrador, Empleado | El sistema permitirá marcar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-22** | Movimientos | Cancelar entrada de mercancía | Administrador, Empleado | El sistema permitirá cancelar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-23** | Movimientos | Cancelar salida de mercancía | Administrador, Empleado | El sistema permitirá cancelar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-24** | Movimientos | Modificar entrada de mercancía | Administrador, Empleado | El sistema permitirá modificar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-25** | Movimientos | Modificar salida de mercancía | Administrador, Empleado | El sistema permitirá modificar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-26** | Movimientos | Consultar entrada de mercancía | Administrador, Empleado | El sistema permitirá consultar las entradas de mercancía y filtrarlas según sus datos | Imprescindible | Implementado |
+| **RF-27** | Movimientos | Consultar salida de mercancía | Administrador, Empleado | El sistema permitirá consultar las salidas de mercancía y filtrarlas según sus datos | Imprescindible | Implementado |
+| **RF-28** | Entregas | Crear entrega | Administrador, Empleado | El sistema permitirá crear una entrega, seleccionando productos, cantidades, destino, cliente y estado. | Imprescindible | Implementado |
+| **RF-29** | Entregas | Modificar entrega | Administrador, Empleado | El sistema permitirá actualizar la información y el estado de una entrega | Imprescindible | Implementado |
+| **RF-30** | Entregas | Eliminar entrega | Administrador | El sistema permitirá eliminar una entrega ya registrada | Imprescindible | Implementado |
+| **RF-31** | Entregas | Consultar entrega | Administrador, Empleado | El sistema permitirá consultar una entrega ya registrada según sus datos | Imprescindible | Implementado |
+| **RF-32** | Entregas | Validar disponibilidad de stock | Sistema | El sistema impedirá crear una entrega si no hay suficiente inventario del producto a entregar | Imprescindible | Implementado |
+| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible | Implementado |
+| **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible | Implementado |
+| **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
+| **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |
+| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible | Implementado |
+| **RF-38** | Categorías | Consultar categoría | Administrador, Empleado | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
+| **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en un formato apto para ser usado de manera externa | Imprescindible | Implementado |
+| **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en un formato apto para ser usado de manera externa | Imprescindible | Implementado |
+| **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible | Implementado |
+| **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible | Implementado |
 
 ## Actualización:
 
