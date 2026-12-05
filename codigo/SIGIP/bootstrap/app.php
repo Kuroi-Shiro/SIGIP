@@ -1,6 +1,8 @@
+
 <?php
 
 use App\Http\Middleware\Administrador;
+use App\Http\Middleware\EncabezadosSeguridad;
 use App\Http\Middleware\NormalizarCorreo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -23,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => Administrador::class,
+        ]);
+
+        $middleware->append([
+            EncabezadosSeguridad::class,
         ]);
 
         $middleware->web(append: [
