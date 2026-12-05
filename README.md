@@ -6,14 +6,18 @@
 - [23410283 - Daniel Omar Soto Jiménez]
 - [23410295 - Omar Gerardo López Alvarado]
 
-**URL pública:** .
+**URL pública:** Pendiente de publicación en HTTPS (agregar la dirección definitiva cuando esté disponible).
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
 | Administrador | admin@sigip.com | password1237 |
 | Empleado | usuario@sigip.com | password1237 |
 
-**Documentación de la API:** `.` (solo administradores)
+**Documentación interactiva de la API:** `/docs/api` (accesible al iniciar la aplicación; la página de documentación es pública, pero los endpoints protegidos requieren token Sanctum).
+
+**Especificación OpenAPI:** [`codigo/docs/api/openapi.json`](codigo/docs/api/openapi.json).
+
+> **Nota:** Las cuentas de la tabla son para demostración. No reutilizar estas contraseñas en producción; cambiar o deshabilitar las credenciales de prueba antes de publicar el sistema.
 ---
 
 ## 1. Idea general
@@ -46,7 +50,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 ## 5. Procesos automáticos
 
 1. **Alertas automáticas de stock bajo:** cuando la existencia de un producto llega a su stock mínimo o se agota, el sistema genera automáticamente una notificación (correo electrónico) para el Administrador.
-2. **Alertas automáticas de pedidos no completados:** cuando la existencia de un pedido llega a 30 dias estando en estado Pendiente, el sistema genera automáticamente una notificación (correo electrónico) para el Administrador.
+2. **Alertas automáticas de pedidos no completados (RF-42):** cuando una entrega lleva 30 días o más desde su registro y permanece en estado `pendiente`, una tarea programada revisa su situación y envía un correo a los administradores activos.
 
 ## 6. Requerimientos funcionales
 
@@ -95,9 +99,9 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible | Implementado |
 | **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible | Implementado |
 
-## Actualización:
+### Actualización del proceso RF-42
 
-Cambiamos la generacion automática de reportes por otro proceso automático gracias a la corrección del profesor. El nuevo proceso automático será una alerta automática cuando un pedido siga estando en estado Pendiente a los 30 días desde que se generó. Esto con el proposito de avisar al administrador para que pueda revisar si el pedido no se marcó como Completado o Cancelado por error, o si no se ha realizado su entrega por alguna razón.
+Se sustituyó la generación automática de reportes por la alerta de pedidos pendientes, según la corrección del profesor. En la implementación, los pedidos se representan mediante el módulo **Entregas**. Cuando una entrega sigue en estado `pendiente` después de 30 días desde su creación (`created_at`), el sistema avisa a los administradores activos para que revisen si no se efectuó la entrega o si faltó actualizar su estado a `completado` o `cancelado`.
 
 ## Criterios de Aceptación
 
@@ -433,13 +437,18 @@ Dado que el stock actual de un producto llegó a su stock mínimo o se agotó, c
 **Escenario B: Flujo de Validación o Excepción**
 Dado que el stock actual de un producto sigue por encima de su stock mínimo, cuando el sistema actualice el inventario, entonces no enviará ningún correo al Administrador.
 
-#### RF-42 – Generar reporte periódico
+#### RF-42 – Alerta de pedido no completado
 
 **Escenario A: Flujo de Éxito**
-Dado que se cumplió el lapso de tiempo establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte de movimientos y entregas de ese lapso y lo enviará por correo al Administrador.
+Dado que una entrega se registró hace 30 días o más y continúa en estado `pendiente`, cuando el sistema ejecute la revisión diaria programada, entonces enviará un correo a los administradores activos con los datos de las entregas que cumplen esta condición.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que no hubo movimientos ni entregas durante el lapso establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte indicando que no hubo registros y lo enviará por correo al Administrador.
+- Dado que una entrega pendiente tiene menos de 30 días desde su registro, cuando se ejecute la revisión automática, entonces el sistema no la incluirá en la alerta.
+- Dado que una entrega tiene 30 días o más, pero se encuentra `completado` o `cancelado`, cuando se ejecute la revisión, entonces el sistema no enviará una alerta por esa entrega.
+- Dado que no existen entregas que cumplan las condiciones, cuando se ejecute la revisión, entonces no se enviará ningún correo.
+- Dado que no hay administradores activos, cuando se ejecute la revisión, entonces no se enviará ningún correo.
+
+**Nota de funcionamiento:** la revisión se ejecuta cada día; mientras una entrega permanezca pendiente después del día 30, puede volver a aparecer en los avisos diarios. El sistema actual no registra una marca de «alerta ya enviada».
 
 ## 7. Diagrama Entidad-Relación
 
@@ -550,3 +559,147 @@ erDiagram
     ENTREGAS ||--o{ ENTREGA_PRODUCTO : contiene
     PRODUCTOS ||--o{ ENTREGA_PRODUCTO : pertenece
 ```
+
+
+## 8. API REST (JSON)
+
+SIGIP expone servicios JSON para consultar el catálogo, obtener un token de acceso y consultar una entrega. Las rutas siguientes están definidas en `codigo/SIGIP/routes/api.php` y comparten el prefijo `/api`. La consulta de una entrega está protegida con **Laravel Sanctum** y con la Policy de propiedad: el Administrador puede consultar cualquier entrega y el Empleado solo las suyas.
+
+| Método | Ruta | Autenticación | Función |
+| --- | --- | --- | --- |
+| `GET` | `/api/catalogo` | Pública | Devuelve los productos activos con sus datos y categoría. |
+| `POST` | `/api/tokens` | Pública | Valida credenciales y genera un token personal Bearer. |
+| `GET` | `/api/entregas/{entrega}` | `Bearer` de Sanctum | Consulta una entrega por su ID, respetando los permisos del usuario. |
+
+### 8.1 Consultar el catálogo público
+
+```bash
+curl -i http://127.0.0.1:8000/api/catalogo
+```
+
+La respuesta exitosa es `200 OK` y contiene una colección JSON bajo `data`. Los productos incluyen identificador, código, nombre, descripción, imagen, precio, existencias, stock mínimo, estado y categoría cargada. Si no hay productos activos, la API responde `200` con `data: []`.
+
+### 8.2 Obtener un token de acceso
+
+Las cuentas deben estar **activas** y tener el correo **verificado**. Ejemplo desde WSL o Bash (utilizar credenciales válidas del entorno de prueba):
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/tokens \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@sigip.com","password":"<CONTRASEÑA_DE_PRUEBA>"}'
+```
+
+Si las credenciales son válidas, la respuesta incluye `message`, `token` y `token_type: "Bearer"`. **El token es secreto:** no subirlo al repositorio, no copiarlo en capturas públicas y revocarlo cuando ya no se utilice.
+
+### 8.3 Consultar una entrega protegida
+
+Sustituir `<TOKEN>` por el token generado y `1` por un ID de entrega existente:
+
+```bash
+curl -i http://127.0.0.1:8000/api/entregas/1 \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer <TOKEN>'
+```
+
+En caso de éxito, `200 OK` devuelve la entrega bajo `data`, con cliente, destino, estado, fecha, responsable y productos asociados. No se incluyen contraseñas del usuario.
+
+### 8.4 Respuestas de error
+
+La API utiliza respuestas JSON con `message` y `errors` cuando una solicitud falla. Se contemplan, entre otros:
+
+| Estado HTTP | Situación | Ejemplo |
+| --- | --- | --- |
+| `401` | Falta token, token inválido o credenciales incorrectas | `No autenticado.` / `Correo o contraseña incorrectos.` |
+| `403` | Cuenta inactiva o sin verificación, o usuario sin permiso sobre una entrega | `No tiene permiso para realizar esta acción.` |
+| `404` | No existe la entrega o la ruta solicitada | `El recurso solicitado no fue encontrado.` |
+| `422` | Datos inválidos al solicitar un token | `Los datos proporcionados no son válidos.` |
+
+Para comprobar la protección desde Postman, enviar primero `GET /api/entregas/1` **sin** Bearer y verificar `401`; después repetir con un token válido. Al usar el token de un Empleado sobre una entrega ajena, se espera `403`.
+
+### 8.5 Documentación interactiva y OpenAPI
+
+- Documentación interactiva generada por **Scramble**: `http://127.0.0.1:8000/docs/api` en desarrollo; en producción, agregar `/docs/api` al dominio publicado.
+- Especificación JSON de Scramble: `/docs/api.json`.
+- Archivo exportado y versionado en el repositorio: `codigo/docs/api/openapi.json`.
+- El documento OpenAPI incluye el esquema HTTP `bearer` y distingue rutas públicas y rutas protegidas.
+- **Acceso actual:** las páginas de documentación son públicas por configuración de Scramble; eso **no elimina** la protección Sanctum de las rutas privadas. Si se decide limitar la documentación a administradores, es necesario actualizar la configuración y volver a verificarla.
+
+Para regenerar el archivo exportado, ejecutar **desde `codigo/SIGIP`**:
+
+```bash
+php artisan scramble:export --path=../docs/api/openapi.json
+php artisan route:cache
+php artisan route:clear
+```
+
+Antes de la entrega final en HTTPS, configurar `APP_URL` con el dominio real y volver a exportar OpenAPI para que el campo `servers` no quede apuntando a `http://localhost:8000/api`.
+
+## 9. Procesos automáticos y correo
+
+### 9.1 RF-41: alerta de stock mínimo (Job en cola)
+
+Cuando un movimiento se crea, se modifica o se cancela, el controlador revisa el inventario final de los productos afectados. Si `stock_actual <= stock_minimo`, despacha el Job `EnviarAlertaStockBajo` después de confirmarse la transacción (`afterCommit`). Al ejecutarse, el Job comprueba otra vez el stock y envía `AlertaStockBajoMail` a los administradores activos. Si entretanto se reabasteció el producto y ya supera el mínimo, no envía el correo.
+
+Archivos principales: `app/Jobs/EnviarAlertaStockBajo.php`, `app/Mail/AlertaStockBajoMail.php` y `resources/views/emails/admin/stock-bajo.blade.php`.
+
+### 9.2 RF-42: revisión diaria de entregas pendientes (Scheduler)
+
+El comando `entregas:alertar-pendientes` busca registros en `entregas` cuyo `estado` es `pendiente` y cuya fecha de creación (`created_at`) tiene 30 días o más. Si existen coincidencias, envía `AlertaEntregasPendientesMail` a los administradores activos. El proceso se programa en `routes/console.php` **todos los días a las 08:00, zona horaria `America/Chihuahua`**.
+
+Archivos principales: `app/Console/Commands/RevisarEntregasPendientes.php`, `app/Mail/AlertaEntregasPendientesMail.php` y `resources/views/emails/admin/entregas-pendientes.blade.php`.
+
+### 9.3 Ejecutar los procesos en desarrollo
+
+Desde `codigo/SIGIP`, revisar las variables de `.env` de correo y colas. Para procesar los Jobs de manera asíncrona con un controlador de cola como `database`, debe existir su tabla y mantenerse activo un worker:
+
+```bash
+php artisan queue:work
+```
+
+Para ejecutar el programador en desarrollo (en otra terminal):
+
+```bash
+php artisan schedule:work
+```
+
+Comprobaciones y ejecución manual:
+
+```bash
+php artisan schedule:list
+php artisan entregas:alertar-pendientes
+```
+
+**Atención:** el último comando puede generar correos de alerta si hay entregas que cumplen el criterio. Si `MAIL_MAILER=log`, Laravel registrará el correo en el log en lugar de enviarlo a una bandeja real; para correo real se debe configurar un transporte SMTP u otro proveedor compatible mediante variables de entorno. No subir contraseñas o secretos SMTP a Git.
+
+En un servidor de producción es necesario configurar **un worker de colas supervisado** y un **cron que ejecute `php artisan schedule:run` cada minuto**. Registrar `Schedule::command(...)` por sí solo no activa la ejecución automática si ese cron o proceso no está funcionando.
+
+## 10. Verificación técnica
+
+Comandos de verificación, ejecutados desde `codigo/SIGIP`:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan test
+php artisan test tests/Feature/Api
+php artisan test tests/Feature/AlertaStockBajoTest.php
+php artisan test tests/Feature/AlertaEntregasPendientesTest.php
+php artisan test tests/Feature/AutorizacionPropiedadTest.php
+php artisan test tests/Feature/EncabezadosSeguridadTest.php
+composer audit
+php artisan route:cache
+php artisan route:clear
+```
+
+**Precaución:** `migrate:fresh --seed` borra y reconstruye las tablas de la base configurada; usar solo en una base de desarrollo o pruebas, nunca sobre datos de producción.
+
+Las pruebas incluyen acceso `401` sin token, consulta autorizada `200`, acceso ajeno `403`, recurso inexistente `404`, errores de validación `422`, alertas automáticas, encabezados de seguridad y reversión de transacciones ante errores de base de datos.
+
+## 11. Consideraciones para publicación
+
+- Configurar un dominio con **HTTPS**, `APP_ENV=production`, `APP_DEBUG=false` y una `APP_KEY` segura. No publicar el archivo `.env` ni credenciales de demostración.
+- Ajustar correo, colas, cron, permisos de almacenamiento y supervisión del worker antes de probar los procesos automáticos en el servidor publicado.
+- Generar los recursos frontend con Vite y preparar las cachés de Laravel conforme al entorno de producción.
+- Regenerar `codigo/docs/api/openapi.json` con el dominio definitivo antes de la entrega.
+- Verificar la URL real de `/docs/api`, los códigos HTTP y la autenticación Sanctum mediante Postman o un cliente equivalente.
+- Publicar la URL HTTPS y la versión/tag final en los entregables cuando estén realmente disponibles; no sustituirlos por enlaces supuestos.
