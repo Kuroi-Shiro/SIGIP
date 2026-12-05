@@ -8,6 +8,7 @@ use App\Http\Requests\GuardarEntregaRequest;
 use App\Models\Entrega;
 use App\Models\Producto;
 use App\Models\Usuario;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ class EntregaController extends Controller
 
         $consulta = Entrega::with(['usuario', 'productos']);
 
-        // El empleado solo ve sus propias entregas; los filtros se aplican encima.
+        // El empleado solo ve sus propias entregas.
         if (! $esAdmin) {
             $consulta->where('usuario_id', auth()->id());
         }
@@ -92,19 +93,30 @@ class EntregaController extends Controller
         $productosSolicitud = $datos['productos'];
         unset($datos['productos']);
 
-        DB::transaction(function () use ($datos, $productosSolicitud) {
-            $entrega = Entrega::create($datos);
+        try {
+            DB::transaction(function () use ($datos, $productosSolicitud) {
+                $entrega = Entrega::create($datos);
 
-            $productos = [];
+                $productos = [];
 
-            foreach ($productosSolicitud as $producto) {
-                $productos[$producto['producto_id']] = [
-                    'cantidad' => $producto['cantidad'],
-                ];
-            }
+                foreach ($productosSolicitud as $producto) {
+                    $productos[$producto['producto_id']] = [
+                        'cantidad' => $producto['cantidad'],
+                    ];
+                }
 
-            $entrega->productos()->sync($productos);
-        });
+                $entrega->productos()->sync($productos);
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'No fue posible registrar la entrega por un problema con la base de datos.'
+                );
+        }
 
         return redirect()
             ->route('entregas.index')
@@ -144,26 +156,42 @@ class EntregaController extends Controller
 
         $datos = $request->validated();
 
+        // El empleado no puede cambiar el responsable de su entrega.
+        if (auth()->user()->rol !== 'Administrador') {
+            $datos['usuario_id'] = auth()->id();
+        }
+
         $productosSolicitud = $datos['productos'];
         unset($datos['productos']);
 
-        DB::transaction(function () use (
-            $datos,
-            $productosSolicitud,
-            $entrega
-        ) {
-            $entrega->update($datos);
+        try {
+            DB::transaction(function () use (
+                $datos,
+                $productosSolicitud,
+                $entrega
+            ) {
+                $entrega->update($datos);
 
-            $productos = [];
+                $productos = [];
 
-            foreach ($productosSolicitud as $producto) {
-                $productos[$producto['producto_id']] = [
-                    'cantidad' => $producto['cantidad'],
-                ];
-            }
+                foreach ($productosSolicitud as $producto) {
+                    $productos[$producto['producto_id']] = [
+                        'cantidad' => $producto['cantidad'],
+                    ];
+                }
 
-            $entrega->productos()->sync($productos);
-        });
+                $entrega->productos()->sync($productos);
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'No fue posible actualizar la entrega por un problema con la base de datos.'
+                );
+        }
 
         return redirect()
             ->route('entregas.index')
@@ -174,9 +202,20 @@ class EntregaController extends Controller
     {
         Gate::authorize('delete', $entrega);
 
-        $entrega->productos()->detach();
+        try {
+            DB::transaction(function () use ($entrega) {
+                $entrega->productos()->detach();
 
-        $entrega->delete();
+                $entrega->delete();
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()->with(
+                'error',
+                'No fue posible eliminar la entrega. Comprueba que no existan restricciones que impidan eliminarla.'
+            );
+        }
 
         return redirect()
             ->route('entregas.index')
