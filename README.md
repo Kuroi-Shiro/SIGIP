@@ -17,7 +17,6 @@
 
 **Especificación OpenAPI:** [`codigo/docs/api/openapi.json`](codigo/docs/api/openapi.json).
 
-> **Nota:** Las cuentas de la tabla son para demostración. No reutilizar estas contraseñas en producción; cambiar o deshabilitar las credenciales de prueba antes de publicar el sistema.
 ---
 
 ## 1. Idea general
@@ -99,9 +98,9 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible | Implementado |
 | **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible | Implementado |
 
-### Actualización del proceso RF-42
+## Actualización:
 
-Se sustituyó la generación automática de reportes por la alerta de pedidos pendientes, según la corrección del profesor. En la implementación, los pedidos se representan mediante el módulo **Entregas**. Cuando una entrega sigue en estado `pendiente` después de 30 días desde su creación (`created_at`), el sistema avisa a los administradores activos para que revisen si no se efectuó la entrega o si faltó actualizar su estado a `completado` o `cancelado`.
+Cambiamos la generacion automática de reportes por otro proceso automático gracias a la corrección del profesor. El nuevo proceso automático será una alerta automática cuando un pedido siga estando en estado Pendiente a los 30 días desde que se generó. Esto con el proposito de avisar al administrador para que pueda revisar si el pedido no se marcó como Completado o Cancelado por error, o si no se ha realizado su entrega por alguna razón.
 
 ## Criterios de Aceptación
 
@@ -437,18 +436,13 @@ Dado que el stock actual de un producto llegó a su stock mínimo o se agotó, c
 **Escenario B: Flujo de Validación o Excepción**
 Dado que el stock actual de un producto sigue por encima de su stock mínimo, cuando el sistema actualice el inventario, entonces no enviará ningún correo al Administrador.
 
-#### RF-42 – Alerta de pedido no completado
+#### RF-42 – Generar reporte periódico
 
 **Escenario A: Flujo de Éxito**
-Dado que una entrega se registró hace 30 días o más y continúa en estado `pendiente`, cuando el sistema ejecute la revisión diaria programada, entonces enviará un correo a los administradores activos con los datos de las entregas que cumplen esta condición.
+Dado que se cumplió el lapso de tiempo establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte de movimientos y entregas de ese lapso y lo enviará por correo al Administrador.
 
 **Escenario B: Flujo de Validación o Excepción**
-- Dado que una entrega pendiente tiene menos de 30 días desde su registro, cuando se ejecute la revisión automática, entonces el sistema no la incluirá en la alerta.
-- Dado que una entrega tiene 30 días o más, pero se encuentra `completado` o `cancelado`, cuando se ejecute la revisión, entonces el sistema no enviará una alerta por esa entrega.
-- Dado que no existen entregas que cumplan las condiciones, cuando se ejecute la revisión, entonces no se enviará ningún correo.
-- Dado que no hay administradores activos, cuando se ejecute la revisión, entonces no se enviará ningún correo.
-
-**Nota de funcionamiento:** la revisión se ejecuta cada día; mientras una entrega permanezca pendiente después del día 30, puede volver a aparecer en los avisos diarios. El sistema actual no registra una marca de «alerta ya enviada».
+Dado que no hubo movimientos ni entregas durante el lapso establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte indicando que no hubo registros y lo enviará por correo al Administrador.
 
 ## 7. Diagrama Entidad-Relación
 
