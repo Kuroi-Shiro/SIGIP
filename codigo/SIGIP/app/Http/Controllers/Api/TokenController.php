@@ -22,21 +22,21 @@ class TokenController extends Controller
         )) {
             return response()->json([
                 'message' => 'Correo o contraseña incorrectos.',
-                'errors' => [],
+                'errors' => (object) [],
             ], 401);
         }
 
         if (! $usuario->activo) {
             return response()->json([
                 'message' => 'Su cuenta se encuentra deshabilitada.',
-                'errors' => [],
+                'errors' => (object) [],
             ], 403);
         }
 
         if (! $usuario->hasVerifiedEmail()) {
             return response()->json([
                 'message' => 'Debe verificar su correo electrónico antes de utilizar la API.',
-                'errors' => [],
+                'errors' => (object) [],
             ], 403);
         }
 
