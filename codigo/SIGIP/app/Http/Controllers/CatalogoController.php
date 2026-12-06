@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
+use App\Http\Requests\ActualizarCatalogoRequest;
 
 class CatalogoController extends Controller
 {
@@ -41,29 +42,9 @@ class CatalogoController extends Controller
     /**
      * RF-14: el administrador elige qué productos son visibles en el catálogo.
      */
-    public function actualizar(Request $request): RedirectResponse
+    public function actualizar(ActualizarCatalogoRequest $request): RedirectResponse
     {
-        abort_unless(
-            $request->user()->rol === 'Administrador',
-            403,
-            'No cuenta con permisos para modificar el catálogo.'
-        );
-
-        $datos = $request->validate([
-            'visibles' => ['nullable', 'array'],
-            'visibles.*' => [
-                'integer',
-                'distinct',
-                Rule::exists('productos', 'id')->where('activo', true),
-            ],
-        ], [
-            'visibles.array' => 'La selección de productos no es válida.',
-            'visibles.*.exists' => 'Uno de los productos seleccionados no existe o está archivado.',
-            'visibles.*.integer' => 'La selección de productos no es válida.',
-            'visibles.*.distinct' => 'La selección contiene productos repetidos.',
-        ]);
-
-        $ids = $datos['visibles'] ?? [];
+        $ids = $request->validated()['visibles'] ?? [];
 
         try {
             DB::transaction(function () use ($ids) {
