@@ -13,6 +13,9 @@
     "security": [
         {
             "http": []
+        },
+        {
+            "http": []
         }
     ],
     "paths": {
