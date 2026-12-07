@@ -1,6 +1,8 @@
+
 <?php
 
 use App\Http\Middleware\Administrador;
+use App\Http\Middleware\EncabezadosSeguridad;
 use App\Http\Middleware\NormalizarCorreo;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -10,6 +12,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -22,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => Administrador::class,
+        ]);
+
+        $middleware->append([
+            EncabezadosSeguridad::class,
         ]);
 
         $middleware->web(append: [
@@ -45,6 +52,17 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AuthorizationException $exception, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return response()->json([
+                'message' => 'No tiene permiso para realizar esta acción.',
+                'errors' => (object) [],
+            ], 403);
+        });
+
+        $exceptions->render(function (AccessDeniedHttpException $exception, Request $request) {
             if (! $request->is('api/*')) {
                 return null;
             }

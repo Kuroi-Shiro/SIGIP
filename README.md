@@ -6,6 +6,17 @@
 - [23410283 - Daniel Omar Soto Jiménez]
 - [23410295 - Omar Gerardo López Alvarado]
 
+**URL pública:** Pendiente de publicación en HTTPS (agregar la dirección definitiva cuando esté disponible).
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | admin@sigip.com | password1237 |
+| Empleado | usuario@sigip.com | password1237 |
+
+**Documentación interactiva de la API:** `/docs/api` (iniciar sesión como Administrador).
+
+**Especificación OpenAPI:** [`codigo/docs/api/openapi.json`](codigo/docs/api/openapi.json).
+
 ---
 
 ## 1. Idea general
@@ -38,58 +49,67 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 ## 5. Procesos automáticos
 
 1. **Alertas automáticas de stock bajo:** cuando la existencia de un producto llega a su stock mínimo o se agota, el sistema genera automáticamente una notificación (correo electrónico) para el Administrador.
-2. **Alertas automáticas de pedidos no completados:** cuando la existencia de un pedido llega a 30 dias estando en estado Pendiente, el sistema genera automáticamente una notificación (correo electrónico) para el Administrador.
+2. **Alertas automáticas de pedidos no completados (RF-42):** cuando una entrega lleva 30 días o más desde su registro y permanece en estado `pendiente`, una tarea programada revisa su situación y envía un correo a los administradores activos.
 
 ## 6. Requerimientos funcionales
 
-| ID | Módulo | Nombre | Rol | Descripción del requerimiento | Prioridad |
-| --- | --- | --- | --- | --- | --- |
-| **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible |
-| **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible |
-| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible |
-| **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible |
-| **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible |
-| **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible |
-| **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible |
-| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible |
-| **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible |
-| **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible |
-| **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible |
-| **RF-12** | Productos | Consultar catálogo | Administrador, Empleado | El sistema permitirá buscar o filtrar productos por nombre o categoría | Imprescindible |
-| **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible |
-| **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible
-| **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible |
-| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible |
-| **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible |
-| **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible |
-| **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible |
-| **RF-20** | Movimientos | Registrar entrada de mercancía | Administrador, Empleado | El sistema permitirá registrar una entrada de mercancía y actualiza el inventario actual automáticamente. | Imprescindible |
-| **RF-21** | Movimientos | Registrar salida de mercancía | Administrador, Empleado | El sistema permitirá marcar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-22** | Movimientos | Cancelar entrada de mercancía | Administrador, Empleado | El sistema permitirá cancelar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-23** | Movimientos | Cancelar salida de mercancía | Administrador, Empleado | El sistema permitirá cancelar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-24** | Movimientos | Modificar entrada de mercancía | Administrador, Empleado | El sistema permitirá modificar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-25** | Movimientos | Modificar salida de mercancía | Administrador, Empleado | El sistema permitirá modificar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible |
-| **RF-26** | Movimientos | Consultar entrada de mercancía | Administrador, Empleado | El sistema permitirá consultar las entradas de mercancía y filtrarlas según sus datos | Imprescindible |
-| **RF-27** | Movimientos | Consultar salida de mercancía | Administrador, Empleado | El sistema permitirá consultar las salidas de mercancía y filtrarlas según sus datos | Imprescindible |
-| **RF-28** | Entregas | Crear entrega | Administrador, Empleado | El sistema permitirá crear una entrega, seleccionando productos, cantidades, destino, cliente y estado. | Imprescindible |
-| **RF-29** | Entregas | Modificar entrega | Administrador, Empleado | El sistema permitirá actualizar la información y el estado de una entrega | Imprescindible |
-| **RF-30** | Entregas | Eliminar entrega | Administrador | El sistema permitirá eliminar una entrega ya registrada | Imprescindible |
-| **RF-31** | Entregas | Consultar entrega | Administrador, Empleado | El sistema permitirá consultar una entrega ya registrada según sus datos | Imprescindible |
-| **RF-32** | Entregas | Validar disponibilidad de stock | Sistema | El sistema impedirá crear una entrega si no hay suficiente inventario del producto a entregar | Imprescindible |
-| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible |
-| **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible |
-| **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible |
-| **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible |
-| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible |
-| **RF-38** | Categorías | Consultar categoría | Administrador, Empleado | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible |
-| **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en un formato apto para ser usado de manera externa | Imprescindible |
-| **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en un formato apto para ser usado de manera externa | Imprescindible |
-| **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible |
-| **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible |
+| ID | Módulo | Nombre | Rol | Descripción del requerimiento | Prioridad | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | Implementado |
+| **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible | Implementado |
+| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible | Implementado |
+| **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible | Implementado |
+| **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible | Implementado |
+| **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible | Implementado |
+| **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible | Implementado |
+| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible | Implementado |
+| **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible | Implementado |
+| **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
+| **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible | Implementado |
+| **RF-12** | Productos | Consultar catálogo | Administrador, Empleado | El sistema permitirá buscar o filtrar productos por nombre o categoría | Imprescindible | Implementado |
+| **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible | Implementado |
+| **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible | Implementado |
+| **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible | Implementado |
+| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible | Implementado |
+| **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible | Implementado |
+| **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
+| **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible | Implementado |
+| **RF-20** | Movimientos | Registrar entrada de mercancía | Administrador, Empleado | El sistema permitirá registrar una entrada de mercancía y actualiza el inventario actual automáticamente. | Imprescindible | Implementado |
+| **RF-21** | Movimientos | Registrar salida de mercancía | Administrador, Empleado | El sistema permitirá marcar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-22** | Movimientos | Cancelar entrada de mercancía | Administrador, Empleado | El sistema permitirá cancelar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-23** | Movimientos | Cancelar salida de mercancía | Administrador, Empleado | El sistema permitirá cancelar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-24** | Movimientos | Modificar entrada de mercancía | Administrador, Empleado | El sistema permitirá modificar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-25** | Movimientos | Modificar salida de mercancía | Administrador, Empleado | El sistema permitirá modificar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-26** | Movimientos | Consultar entrada de mercancía | Administrador, Empleado | El sistema permitirá consultar las entradas de mercancía y filtrarlas según sus datos | Imprescindible | Implementado |
+| **RF-27** | Movimientos | Consultar salida de mercancía | Administrador, Empleado | El sistema permitirá consultar las salidas de mercancía y filtrarlas según sus datos | Imprescindible | Implementado |
+| **RF-28** | Entregas | Crear entrega | Administrador, Empleado | El sistema permitirá crear una entrega, seleccionando productos, cantidades, destino, cliente y estado. | Imprescindible | Implementado |
+| **RF-29** | Entregas | Modificar entrega | Administrador, Empleado | El sistema permitirá actualizar la información y el estado de una entrega | Imprescindible | Implementado |
+| **RF-30** | Entregas | Eliminar entrega | Administrador | El sistema permitirá eliminar una entrega ya registrada | Imprescindible | Implementado |
+| **RF-31** | Entregas | Consultar entrega | Administrador, Empleado | El sistema permitirá consultar una entrega ya registrada según sus datos | Imprescindible | Implementado |
+| **RF-32** | Entregas | Validar disponibilidad de stock | Sistema | El sistema impedirá crear una entrega si no hay suficiente inventario del producto a entregar | Imprescindible | Implementado |
+| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible | Parcial |
+| **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible | Implementado |
+| **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
+| **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |
+| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible | Implementado |
+| **RF-38** | Categorías | Consultar categoría | Administrador, Empleado | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
+| **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en formato PDF descargable | Imprescindible | Implementado |
+| **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en formato PDF descargable | Imprescindible | Implementado |
+| **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible | Implementado |
+| **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible | Implementado |
 
 ## Actualización:
 
 Cambiamos la generacion automática de reportes por otro proceso automático gracias a la corrección del profesor. El nuevo proceso automático será una alerta automática cuando un pedido siga estando en estado Pendiente a los 30 días desde que se generó. Esto con el proposito de avisar al administrador para que pueda revisar si el pedido no se marcó como Completado o Cancelado por error, o si no se ha realizado su entrega por alguna razón.
+
+## Cambios respecto a la propuesta
+
+| Cambio | Justificación | RF afectados |
+| --- | --- | --- |
+| El reporte periódico se reemplazó por una alerta de pedidos pendientes a los 30 días. | Corrección del profesor; permite revisar pedidos que quedaron sin completar. | RF-42 |
+| El catálogo y el reporte de entregas se generan en PDF. | El PDF es el formato descargable más simple para el usuario. | RF-39, RF-40 |
+| El Administrador elige qué productos son visibles en el catálogo. | Se agregó la columna `visible_catalogo` en `productos`. | RF-14, RF-39 |
+| La clave primaria de `usuarios` se llama `usuario_id`. | Se mantuvo el nombre definido en las migraciones. | RF-01 a RF-06 |
 
 ## Criterios de Aceptación
 
@@ -358,7 +378,7 @@ Dado que la cantidad solicitada de un producto es mayor a su stock actual, cuand
 Dado que el Administrador eligió una o varias de las estadísticas disponibles, cuando abra el dashboard, entonces el sistema mostrará únicamente las estadísticas elegidas con la información actualizada.
 
 **Escenario B: Flujo de Validación o Excepción**
-- Dado que un Empleado intenta acceder al dashboard, cuando solicite esa sección, entonces el sistema le negará el acceso y mostrará el mensaje: «No cuenta con permisos para acceder a esta sección».
+- Dado que un Empleado entra al dashboard, cuando solicite esa sección, entonces el sistema mostrará su vista de inicio sin las estadísticas del Administrador..
 - Dado que no existen registros para la estadística elegida, cuando abra el dashboard, entonces el sistema mostrará el mensaje: «No hay datos para mostrar».
 
 #### RF-34 – Crear categoría
@@ -425,13 +445,13 @@ Dado que el stock actual de un producto llegó a su stock mínimo o se agotó, c
 **Escenario B: Flujo de Validación o Excepción**
 Dado que el stock actual de un producto sigue por encima de su stock mínimo, cuando el sistema actualice el inventario, entonces no enviará ningún correo al Administrador.
 
-#### RF-42 – Generar reporte periódico
+#### RF-42 – Alerta pedido no completado
 
 **Escenario A: Flujo de Éxito**
-Dado que se cumplió el lapso de tiempo establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte de movimientos y entregas de ese lapso y lo enviará por correo al Administrador.
+Dado que una entrega lleva 30 días o más en estado Pendiente, cuando el sistema ejecute la tarea programada, entonces enviará un correo al Administrador indicando la entrega pendiente.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que no hubo movimientos ni entregas durante el lapso establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte indicando que no hubo registros y lo enviará por correo al Administrador.
+Dado que no existen entregas con 30 días o más en estado Pendiente, cuando el sistema ejecute la tarea programada, entonces no enviará ningún correo al Administrador.
 
 ## 7. Diagrama Entidad-Relación
 
@@ -441,12 +461,17 @@ El siguiente diagrama representa la estructura relacional para la base de datos 
 erDiagram
 
     USUARIOS {
-        bigint id PK
+        bigint usuario_id PK
         varchar nombre
         varchar email UK
+        timestamp email_verified_at "nullable"
         varchar password
+        text two_factor_secret "nullable"
+        text two_factor_recovery_codes "nullable"
+        timestamp two_factor_confirmed_at "nullable"
         varchar rol
-        boolean activo
+        boolean activo "default true"
+        varchar remember_token "nullable"
         timestamp created_at
         timestamp updated_at
     }
@@ -454,23 +479,24 @@ erDiagram
     CATEGORIAS {
         bigint id PK
         varchar nombre UK
-        text descripcion
-        boolean activo
+        text descripcion "nullable"
+        boolean activo "default true"
         timestamp created_at
         timestamp updated_at
     }
 
     PRODUCTOS {
         bigint id PK
-        bigint categoria_id FK
+        bigint categoria_id FK "nullable"
         varchar codigo UK
         varchar nombre
-        text descripcion
-        varchar imagen
-        decimal precio
-        int stock_actual
-        int stock_minimo
-        boolean activo
+        text descripcion "nullable"
+        varchar imagen "nullable"
+        decimal precio "10,2"
+        int stock_actual "default 0"
+        int stock_minimo "default 0"
+        boolean activo "default true"
+        boolean visible_catalogo "default true"
         timestamp created_at
         timestamp updated_at
     }
@@ -478,17 +504,17 @@ erDiagram
     PROVEEDORES {
         bigint id PK
         varchar nombre
-        varchar telefono
-        varchar email
-        varchar direccion
-        boolean activo
+        varchar telefono "nullable"
+        varchar email "nullable"
+        varchar direccion "nullable"
+        boolean activo "default true"
         timestamp created_at
         timestamp updated_at
     }
 
     PROVEEDOR_PRODUCTO {
         bigint id PK
-        bigint proveedor_id FK
+        bigint proveedor_id FK "unico junto con producto_id"
         bigint producto_id FK
         timestamp created_at
         timestamp updated_at
@@ -498,10 +524,10 @@ erDiagram
         bigint id PK
         bigint producto_id FK
         bigint usuario_id FK
-        varchar tipo
+        enum tipo "entrada, salida"
         int cantidad
-        varchar estado
-        text observaciones
+        enum estado "activo, cancelado"
+        text observaciones "nullable"
         datetime fecha_movimiento
         timestamp created_at
         timestamp updated_at
@@ -511,34 +537,269 @@ erDiagram
         bigint id PK
         bigint usuario_id FK
         varchar cliente
-        varchar telefono_cliente
+        varchar telefono_cliente "nullable"
         varchar destino
-        varchar estado
-        datetime fecha_entrega
-        text observaciones
+        enum estado "pendiente, completado, cancelado"
+        datetime fecha_entrega "nullable"
+        text observaciones "nullable"
         timestamp created_at
         timestamp updated_at
     }
 
     ENTREGA_PRODUCTO {
         bigint id PK
-        bigint entrega_id FK
+        bigint entrega_id FK "unico junto con producto_id"
         bigint producto_id FK
         int cantidad
         timestamp created_at
         timestamp updated_at
     }
 
-    CATEGORIAS ||--o{ PRODUCTOS : clasifica
+    PASSKEYS {
+        bigint id PK
+        bigint usuario_id FK
+        varchar name
+        varchar credential_id UK
+        json credential
+        timestamp last_used_at "nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
 
+    PERSONAL_ACCESS_TOKENS {
+        bigint id PK
+        varchar tokenable_type "polimorfica"
+        bigint tokenable_id "polimorfica"
+        text name
+        varchar token UK
+        text abilities "nullable"
+        timestamp last_used_at "nullable"
+        timestamp expires_at "nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    SESSIONS {
+        varchar id PK
+        bigint user_id "nullable, sin FK"
+        varchar ip_address "nullable"
+        text user_agent "nullable"
+        longtext payload
+        int last_activity
+    }
+
+    PASSWORD_RESET_TOKENS {
+        varchar email PK
+        varchar token
+        timestamp created_at "nullable"
+    }
+
+    CATEGORIAS |o--o{ PRODUCTOS : clasifica
     PROVEEDORES ||--o{ PROVEEDOR_PRODUCTO : suministra
     PRODUCTOS ||--o{ PROVEEDOR_PRODUCTO : "es suministrado por"
-
     USUARIOS ||--o{ MOVIMIENTOS : registra
     PRODUCTOS ||--o{ MOVIMIENTOS : afecta
-
     USUARIOS ||--o{ ENTREGAS : registra
-
     ENTREGAS ||--o{ ENTREGA_PRODUCTO : contiene
-    PRODUCTOS ||--o{ ENTREGA_PRODUCTO : pertenece
+    PRODUCTOS ||--o{ ENTREGA_PRODUCTO : "se incluye en"
+    USUARIOS ||--o{ PASSKEYS : posee
+    USUARIOS ||..o{ PERSONAL_ACCESS_TOKENS : genera
+    USUARIOS |o..o{ SESSIONS : inicia
+    USUARIOS ||..o| PASSWORD_RESET_TOKENS : solicita
 ```
+
+### Tablas de soporte de Laravel
+
+Se usan para la caché y las colas; no tienen relaciones con las demás tablas.
+
+```mermaid
+erDiagram
+
+    CACHE {
+        varchar key PK
+        mediumtext value
+        bigint expiration
+    }
+
+    CACHE_LOCKS {
+        varchar key PK
+        varchar owner
+        bigint expiration
+    }
+
+    JOBS {
+        bigint id PK
+        varchar queue
+        longtext payload
+        smallint attempts
+        int reserved_at "nullable"
+        int available_at
+        int created_at
+    }
+
+    JOB_BATCHES {
+        varchar id PK
+        varchar name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        mediumtext options "nullable"
+        int cancelled_at "nullable"
+        int created_at
+        int finished_at "nullable"
+    }
+
+    FAILED_JOBS {
+        bigint id PK
+        varchar uuid UK
+        varchar connection
+        varchar queue
+        longtext payload
+        longtext exception
+        timestamp failed_at
+    }
+```
+
+## 8. API REST (JSON)
+
+SIGIP expone servicios JSON para consultar el catálogo, obtener un token de acceso y consultar una entrega. Las rutas siguientes están definidas en `codigo/SIGIP/routes/api.php` y comparten el prefijo `/api`. La consulta de una entrega está protegida con **Laravel Sanctum** y con la Policy de propiedad: el Administrador puede consultar cualquier entrega y el Empleado solo las suyas.
+
+| Método | Ruta | Autenticación | Función |
+| --- | --- | --- | --- |
+| `GET` | `/api/catalogo` | Pública | Devuelve los productos activos con sus datos y categoría. |
+| `POST` | `/api/tokens` | Pública | Valida credenciales y genera un token personal Bearer. |
+| `GET` | `/api/entregas/{entrega}` | `Bearer` de Sanctum | Consulta una entrega por su ID, respetando los permisos del usuario. |
+
+### 8.1 Consultar el catálogo público
+
+```bash
+curl -i http://127.0.0.1:8000/api/catalogo
+```
+
+La respuesta exitosa es `200 OK` y contiene una colección JSON bajo `data`. Los productos incluyen identificador, código, nombre, descripción, imagen, precio, existencias, stock mínimo, estado y categoría cargada. Si no hay productos activos, la API responde `200` con `data: []`.
+
+### 8.2 Obtener un token de acceso
+
+Las cuentas deben estar **activas** y tener el correo **verificado**. Ejemplo desde WSL o Bash (utilizar credenciales válidas del entorno de prueba):
+
+```bash
+curl -i -X POST http://127.0.0.1:8000/api/tokens \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@sigip.com","password":"<CONTRASEÑA_DE_PRUEBA>"}'
+```
+
+Si las credenciales son válidas, la respuesta incluye `message`, `token` y `token_type: "Bearer"`. **El token es secreto:** no subirlo al repositorio, no copiarlo en capturas públicas y revocarlo cuando ya no se utilice.
+
+### 8.3 Consultar una entrega protegida
+
+Sustituir `<TOKEN>` por el token generado y `1` por un ID de entrega existente:
+
+```bash
+curl -i http://127.0.0.1:8000/api/entregas/1 \
+  -H 'Accept: application/json' \
+  -H 'Authorization: Bearer <TOKEN>'
+```
+
+En caso de éxito, `200 OK` devuelve la entrega bajo `data`, con cliente, destino, estado, fecha, responsable y productos asociados. No se incluyen contraseñas del usuario.
+
+### 8.4 Respuestas de error
+
+La API utiliza respuestas JSON con `message` y `errors` cuando una solicitud falla. Se contemplan, entre otros:
+
+| Estado HTTP | Situación | Ejemplo |
+| --- | --- | --- |
+| `401` | Falta token, token inválido o credenciales incorrectas | `No autenticado.` / `Correo o contraseña incorrectos.` |
+| `403` | Cuenta inactiva o sin verificación, o usuario sin permiso sobre una entrega | `No tiene permiso para realizar esta acción.` |
+| `404` | No existe la entrega o la ruta solicitada | `El recurso solicitado no fue encontrado.` |
+| `422` | Datos inválidos al solicitar un token | `Los datos proporcionados no son válidos.` |
+
+Para comprobar la protección desde Postman, enviar primero `GET /api/entregas/1` **sin** Bearer y verificar `401`; después repetir con un token válido. Al usar el token de un Empleado sobre una entrega ajena, se espera `403`.
+
+### 8.5 Documentación interactiva y OpenAPI
+
+- Documentación interactiva generada por **Scramble**: `http://127.0.0.1:8000/docs/api` en desarrollo; en producción, agregar `/docs/api` al dominio publicado.
+- Especificación JSON de Scramble: `/docs/api.json`.
+- Archivo exportado y versionado en el repositorio: `codigo/docs/api/openapi.json`.
+- El documento OpenAPI incluye el esquema HTTP `bearer` y distingue rutas públicas y rutas protegidas.
+- **Acceso actual:** las páginas de documentación son públicas por configuración de Scramble; eso **no elimina** la protección Sanctum de las rutas privadas. Si se decide limitar la documentación a administradores, es necesario actualizar la configuración y volver a verificarla.
+
+Para regenerar el archivo exportado, ejecutar **desde `codigo/SIGIP`**:
+
+```bash
+php artisan scramble:export --path=../docs/api/openapi.json
+php artisan route:cache
+php artisan route:clear
+```
+
+Antes de la entrega final en HTTPS, configurar `APP_URL` con el dominio real y volver a exportar OpenAPI para que el campo `servers` no quede apuntando a `http://localhost:8000/api`.
+
+## 9. Procesos automáticos y correo
+
+### 9.1 RF-41: alerta de stock mínimo (Job en cola)
+
+Cuando un movimiento se crea, se modifica o se cancela, el controlador revisa el inventario final de los productos afectados. Si `stock_actual <= stock_minimo`, despacha el Job `EnviarAlertaStockBajo` después de confirmarse la transacción (`afterCommit`). Al ejecutarse, el Job comprueba otra vez el stock y envía `AlertaStockBajoMail` a los administradores activos. Si entretanto se reabasteció el producto y ya supera el mínimo, no envía el correo.
+
+Archivos principales: `app/Jobs/EnviarAlertaStockBajo.php`, `app/Mail/AlertaStockBajoMail.php` y `resources/views/emails/admin/stock-bajo.blade.php`.
+
+### 9.2 RF-42: revisión diaria de entregas pendientes (Scheduler)
+
+El comando `entregas:alertar-pendientes` busca registros en `entregas` cuyo `estado` es `pendiente` y cuya fecha de creación (`created_at`) tiene 30 días o más. Si existen coincidencias, envía `AlertaEntregasPendientesMail` a los administradores activos. El proceso se programa en `routes/console.php` **todos los días a las 08:00, zona horaria `America/Chihuahua`**.
+
+Archivos principales: `app/Console/Commands/RevisarEntregasPendientes.php`, `app/Mail/AlertaEntregasPendientesMail.php` y `resources/views/emails/admin/entregas-pendientes.blade.php`.
+
+### 9.3 Ejecutar los procesos en desarrollo
+
+Desde `codigo/SIGIP`, revisar las variables de `.env` de correo y colas. Para procesar los Jobs de manera asíncrona con un controlador de cola como `database`, debe existir su tabla y mantenerse activo un worker:
+
+```bash
+php artisan queue:work
+```
+
+Para ejecutar el programador en desarrollo (en otra terminal):
+
+```bash
+php artisan schedule:work
+```
+
+Comprobaciones y ejecución manual:
+
+```bash
+php artisan schedule:list
+php artisan entregas:alertar-pendientes
+```
+
+**Atención:** el último comando puede generar correos de alerta si hay entregas que cumplen el criterio. Si `MAIL_MAILER=log`, Laravel registrará el correo en el log en lugar de enviarlo a una bandeja real; para correo real se debe configurar un transporte SMTP u otro proveedor compatible mediante variables de entorno. No subir contraseñas o secretos SMTP a Git.
+
+En un servidor de producción es necesario configurar **un worker de colas supervisado** y un **cron que ejecute `php artisan schedule:run` cada minuto**. Registrar `Schedule::command(...)` por sí solo no activa la ejecución automática si ese cron o proceso no está funcionando.
+
+## 10. Verificación técnica
+
+Comandos de verificación, ejecutados desde `codigo/SIGIP`:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan test
+php artisan test tests/Feature/Api
+php artisan test tests/Feature/AlertaStockBajoTest.php
+php artisan test tests/Feature/AlertaEntregasPendientesTest.php
+php artisan test tests/Feature/AutorizacionPropiedadTest.php
+php artisan test tests/Feature/EncabezadosSeguridadTest.php
+composer audit
+php artisan route:cache
+php artisan route:clear
+```
+
+**Precaución:** `migrate:fresh --seed` borra y reconstruye las tablas de la base configurada; usar solo en una base de desarrollo o pruebas, nunca sobre datos de producción.
+
+Las pruebas incluyen acceso `401` sin token, consulta autorizada `200`, acceso ajeno `403`, recurso inexistente `404`, errores de validación `422`, alertas automáticas, encabezados de seguridad y reversión de transacciones ante errores de base de datos.
+
+## 11. Consideraciones para publicación
+
+- Configurar un dominio con **HTTPS**, `APP_ENV=production`, `APP_DEBUG=false` y una `APP_KEY` segura. No publicar el archivo `.env` ni credenciales de demostración.
+- Ajustar correo, colas, cron, permisos de almacenamiento y supervisión del worker antes de probar los procesos automáticos en el servidor publicado.
+- Generar los recursos frontend con Vite y preparar las cachés de Laravel conforme al entorno de producción.
+- Regenerar `codigo/docs/api/openapi.json` con el dominio definitivo antes de la entrega.
+- Verificar la URL real de `/docs/api`, los códigos HTTP y la autenticación Sanctum mediante Postman o un cliente equivalente.
+- Publicar la URL HTTPS y la versión/tag final en los entregables cuando estén realmente disponibles; no sustituirlos por enlaces supuestos.

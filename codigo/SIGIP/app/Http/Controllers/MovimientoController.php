@@ -6,6 +6,7 @@ use App\Models\Movimiento;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Concerns\FiltraListados;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ class MovimientoController extends Controller
 
     public function index(Request $request): View
     {
+        Gate::authorize('viewAny', Movimiento::class);
+
         $esAdmin = auth()->user()->rol === 'Administrador';
 
         $buscar = $this->texto($request);
@@ -29,7 +32,7 @@ class MovimientoController extends Controller
 
         $consulta = Movimiento::with(['producto', 'usuario']);
 
-        // El empleado solo ve sus propios movimientos; los filtros se aplican encima
+        // El empleado solo ve sus propios movimientos; los filtros se aplican encima.
         if (! $esAdmin) {
             $consulta->where('usuario_id', auth()->id());
         }
@@ -115,6 +118,8 @@ class MovimientoController extends Controller
             403,
             'No cuenta con permisos para consultar este movimiento.'
         );
+        Gate::authorize('view', $movimiento);
+
         $movimiento->load(['producto', 'usuario']);
 
         return view('movimientos.show', compact('movimiento'));
@@ -124,6 +129,8 @@ class MovimientoController extends Controller
 
     public function edit(Movimiento $movimiento): View
     {
+        Gate::authorize('update', $movimiento);
+
         $productos = Producto::where('activo', true)
             ->orderBy('nombre')
             ->get();
@@ -138,6 +145,12 @@ class MovimientoController extends Controller
 
     public function update( ActualizarMovimientoRequest $request, Movimiento $movimiento): RedirectResponse 
     {
+    public function update(
+        ActualizarMovimientoRequest $request,
+        Movimiento $movimiento
+    ): RedirectResponse {
+        Gate::authorize('update', $movimiento);
+
         $datos = $request->validated();
 
         DB::transaction(function () use ($datos, $movimiento) {
@@ -183,6 +196,8 @@ class MovimientoController extends Controller
 
     public function cancelar(Movimiento $movimiento): RedirectResponse
     {
+        Gate::authorize('cancelar', $movimiento);
+
         DB::transaction(function () use ($movimiento) {
             if ($movimiento->estado === 'cancelado') {
                 throw ValidationException::withMessages([
@@ -254,6 +269,22 @@ class MovimientoController extends Controller
 
         if ($tipo === 'salida') {
             $producto->increment('stock_actual', $cantidad);
+        }
+    }
+
+    private function programarAlertasStockBajo(array $productoIds): void
+    {
+        $productoIds = array_unique($productoIds);
+
+        $productos = Producto::query()
+            ->whereIn('id', $productoIds)
+            ->get();
+
+        foreach ($productos as $producto) {
+            if ($producto->stock_actual <= $producto->stock_minimo) {
+                EnviarAlertaStockBajo::dispatch($producto->id)
+                    ->afterCommit();
+            }
         }
     }
 }

@@ -51,13 +51,10 @@ class DashboardController extends Controller
         $finMes = now()->endOfMonth();
 
         $delMes = Movimiento::where('estado', 'activo')
-            ->whereBetween('fecha_movimiento', [$inicioMes, $finMes])
-            ->selectRaw('tipo, COUNT(*) as total')
-            ->groupBy('tipo')
-            ->pluck('total', 'tipo');
+            ->whereBetween('fecha_movimiento', [$inicioMes, $finMes]);
 
-        $entradasMes = (int) ($delMes['entrada'] ?? 0);
-        $salidasMes = (int) ($delMes['salida'] ?? 0);
+        $entradasMes = (clone $delMes)->where('tipo', 'entrada')->count();
+        $salidasMes = (clone $delMes)->where('tipo', 'salida')->count();
 
         return view('dashboard.index', [
             'esAdmin' => true,

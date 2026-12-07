@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Producto;
-use App\Models\Proveedor;
-use Illuminate\Http\RedirectResponse;
+use App\Http\Controllers\Concerns\FiltraListados;
 use App\Http\Requests\ActualizarProveedorRequest;
 use App\Http\Requests\GuardarProveedorRequest;
-use App\Http\Controllers\Concerns\FiltraListados;
+use App\Models\Producto;
+use App\Models\Proveedor;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProveedorController extends Controller
@@ -45,19 +47,14 @@ class ProveedorController extends Controller
         ]);
     }
 
-
-
     public function create(): View
     {
         $productos = Producto::where('activo', true)
             ->orderBy('nombre')
             ->get();
 
-            
         return view('proveedores.create', compact('productos'));
     }
-
-
 
     public function store(GuardarProveedorRequest $request): RedirectResponse
     {
@@ -68,16 +65,27 @@ class ProveedorController extends Controller
 
         $datos['activo'] = true;
 
-        $proveedor = Proveedor::create($datos);
+        try {
+            DB::transaction(function () use ($datos, $productos) {
+                $proveedor = Proveedor::create($datos);
 
-        $proveedor->productos()->sync($productos);
+                $proveedor->productos()->sync($productos);
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'No fue posible registrar el proveedor por un problema con la base de datos.'
+                );
+        }
 
         return redirect()
             ->route('proveedores.index')
             ->with('exito', 'Proveedor registrado correctamente.');
     }
-
-
 
     public function show(Proveedor $proveedor): View
     {
@@ -85,8 +93,6 @@ class ProveedorController extends Controller
 
         return view('proveedores.show', compact('proveedor'));
     }
-
-
 
     public function edit(Proveedor $proveedor): View
     {
@@ -102,50 +108,79 @@ class ProveedorController extends Controller
         );
     }
 
-
-
-    public function update( ActualizarProveedorRequest $request, Proveedor $proveedor ): RedirectResponse 
-    {
+    public function update(
+        ActualizarProveedorRequest $request,
+        Proveedor $proveedor
+    ): RedirectResponse {
         $datos = $request->validated();
 
         $productos = $datos['producto_ids'];
         unset($datos['producto_ids']);
 
-        $proveedor->update($datos);
+        try {
+            DB::transaction(function () use ($proveedor, $datos, $productos) {
+                $proveedor->update($datos);
 
-        $proveedor->productos()->sync($productos);
+                $proveedor->productos()->sync($productos);
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    'No fue posible actualizar el proveedor por un problema con la base de datos.'
+                );
+        }
 
         return redirect()
             ->route('proveedores.index')
             ->with('exito', 'Proveedor actualizado correctamente.');
     }
 
-
-
     public function destroy(Proveedor $proveedor): RedirectResponse
     {
-        $proveedor->productos()->detach();
+        try {
+            DB::transaction(function () use ($proveedor) {
+                $proveedor->productos()->detach();
 
-        $proveedor->delete();
+                $proveedor->delete();
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()->with(
+                'error',
+                'No fue posible eliminar el proveedor. Comprueba que no existan restricciones que impidan eliminarlo.'
+            );
+        }
 
         return redirect()
             ->route('proveedores.index')
             ->with('exito', 'Proveedor eliminado.');
     }
 
-
-
     public function archivar(Proveedor $proveedor): RedirectResponse
     {
-        if (!$proveedor->activo) {
+        if (! $proveedor->activo) {
             return redirect()
                 ->route('proveedores.index')
                 ->with('error', 'El proveedor ya se encuentra archivado.');
         }
 
-        $proveedor->update([
-            'activo' => false,
-        ]);
+        try {
+            $proveedor->update([
+                'activo' => false,
+            ]);
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()->with(
+                'error',
+                'No fue posible archivar el proveedor por un problema con la base de datos.'
+            );
+        }
 
         return redirect()
             ->route('proveedores.index')
