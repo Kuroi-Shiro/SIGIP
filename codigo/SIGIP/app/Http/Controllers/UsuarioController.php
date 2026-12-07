@@ -142,4 +142,21 @@ class UsuarioController extends Controller
             ->route('usuarios.index')
             ->with('exito', 'Usuario archivado.');
     }
+
+    public function restaurar(Usuario $usuario): RedirectResponse
+    {
+        if ($usuario->activo) {
+            return redirect()
+                ->route('usuarios.index')
+                ->with('error', 'El usuario ya se encuentra activo.');
+        }
+
+        $usuario->update([
+            'activo' => true,
+        ]);
+
+        return redirect()
+            ->route('usuarios.index')
+            ->with('exito', 'Usuario restaurado.');
+    }
 }

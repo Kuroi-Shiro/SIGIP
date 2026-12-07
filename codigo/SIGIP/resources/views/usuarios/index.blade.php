@@ -93,6 +93,13 @@
                                         @method('PATCH')
                                         <button type="submit" class="text-muted hover:text-ink hover:underline">Archivar</button>
                                     </form>
+                                @elseif(!$usuario->activo)
+                                    <form action="{{ route('usuarios.restaurar', $usuario) }}" method="POST" class="inline"
+                                          onsubmit="return confirm('¿Restaurar este usuario?');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="text-success hover:underline">Restaurar</button>
+                                    </form>
                                 @endif
                             </td>
                         </tr>

@@ -11,7 +11,7 @@ use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 
-Route::view('/', 'welcome');
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
 
 // Vista previa de las páginas de error (solo en entorno local): /errores/403, /errores/404, ...
 if (app()->environment('local')) {
@@ -39,8 +39,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
   Route::patch('/categorias/{categoria}/restaurar',[CategoriaController::class,'restaurar'])->name('categorias.restaurar');
   Route::resource('proveedores',ProveedorController::class)->parameters(['proveedores'=>'proveedor']);
   Route::patch('/proveedores/{proveedor}/archivar',[ProveedorController::class,'archivar'])->name('proveedores.archivar');
+  Route::patch('/proveedores/{proveedor}/restaurar',[ProveedorController::class,'restaurar'])->name('proveedores.restaurar');
   Route::resource('usuarios',UsuarioController::class);
   Route::patch('/usuarios/{usuario}/archivar',[UsuarioController::class,'archivar'])->name('usuarios.archivar');
+  Route::patch('/usuarios/{usuario}/restaurar',[UsuarioController::class,'restaurar'])->name('usuarios.restaurar');
  });
  Route::get('/productos/{producto}',[ProductoController::class,'show'])->name('productos.show');
  Route::get('/movimientos',[MovimientoController::class,'index'])->name('movimientos.index');

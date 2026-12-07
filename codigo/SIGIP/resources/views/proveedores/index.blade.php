@@ -12,6 +12,7 @@
                     {{ $proveedores->total() }} {{ $proveedores->total() === 1 ? 'resultado' : 'resultados' }}
                 @else
                     {{ $proveedores->total() }} {{ $proveedores->total() === 1 ? 'proveedor activo' : 'proveedores activos' }}
+                    · {{ $archivados->count() }} {{ $archivados->count() === 1 ? 'archivado' : 'archivados' }}
                 @endif
             </p>
         </div>
@@ -81,5 +82,55 @@
             </div>
         @endif
     </div>
+    {{-- Archivados --}}
+    @if($archivados->isNotEmpty())
+        <div>
+            <div class="text-sm font-medium text-muted mb-3">Archivados ({{ $archivados->count() }})</div>
+
+            <div class="border border-dashed border-line bg-surface/50 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-xs font-medium text-muted uppercase border-b border-line">
+                                <th class="py-3 px-4">Proveedor</th>
+                                <th class="py-3 px-4">Teléfono</th>
+                                <th class="py-3 px-4">Correo</th>
+                                <th class="py-3 px-4">Dirección</th>
+                                <th class="py-3 px-4">Productos</th>
+                                <th class="py-3 px-4 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach($archivados as $proveedor)
+                                <tr>
+                                    <td class="py-3 px-4 font-medium text-muted">
+                                        <a href="{{ route('proveedores.show', $proveedor) }}" class="hover:text-primary transition-colors">{{ $proveedor->nombre }}</a>
+                                    </td>
+                                    <td class="py-3 px-4 font-mono text-xs text-muted">{{ $proveedor->telefono ?: '—' }}</td>
+                                    <td class="py-3 px-4 text-muted">{{ $proveedor->email ?: '—' }}</td>
+                                    <td class="py-3 px-4 text-muted">{{ $proveedor->direccion ?: '—' }}</td>
+                                    <td class="py-3 px-4 font-mono text-xs text-muted">{{ $proveedor->productos_count }}</td>
+                                    <td class="py-3 px-4">
+                                        <div class="flex justify-end gap-3 font-medium text-xs">
+                                            <a href="{{ route('proveedores.show', $proveedor) }}" class="text-info hover:underline self-center">Ver</a>
+                                            <form action="{{ route('proveedores.restaurar', $proveedor) }}" method="POST"
+                                                  onsubmit="return confirm('¿Restaurar este proveedor?');">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        class="px-2.5 py-1 rounded-lg border border-line text-muted hover:border-success hover:text-success transition-colors">
+                                                    Restaurar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 @endsection

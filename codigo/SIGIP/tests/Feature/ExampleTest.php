@@ -2,18 +2,23 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Usuario;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    public function test_raiz_redirige_a_login_si_no_hay_sesion(): void
+    {
+        $this->get('/')->assertRedirect(route('login'));
+    }
+
+    public function test_raiz_redirige_a_dashboard_si_hay_sesion(): void
+    {
+        $usuario = Usuario::factory()->create(['rol' => 'Administrador', 'activo' => true]);
+
+        $this->actingAs($usuario)->get('/')->assertRedirect(route('dashboard'));
     }
 }

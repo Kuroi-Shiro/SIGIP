@@ -27,6 +27,14 @@
                     <button type="submit"
                             class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:bg-white transition-colors">Archivar</button>
                 </form>
+            @else
+                <form action="{{ route('proveedores.restaurar', $proveedor) }}" method="POST"
+                      onsubmit="return confirm('¿Restaurar este proveedor?');">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit"
+                            class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-success hover:text-success transition-colors">Restaurar</button>
+                </form>
             @endif
 
             <form action="{{ route('proveedores.destroy', $proveedor) }}" method="POST"

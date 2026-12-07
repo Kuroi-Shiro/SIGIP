@@ -19,20 +19,28 @@ class ProveedorController extends Controller
     {
         $buscar = $this->texto($request);
 
-        $proveedores = Proveedor::withCount('productos')
-            ->where('activo', true)
+        // La búsqueda se aplica tanto a activos como a archivados
+        $aplicar = fn ($consulta) => $consulta
+            ->withCount('productos')
             ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
                 $w->where('nombre', 'like', "%{$buscar}%")
                     ->orWhere('telefono', 'like', "%{$buscar}%")
                     ->orWhere('email', 'like', "%{$buscar}%")
                     ->orWhere('direccion', 'like', "%{$buscar}%");
-            }))
+            }));
+
+        $proveedores = $aplicar(Proveedor::where('activo', true))
             ->orderBy('nombre')
             ->paginate(10)
             ->withQueryString();
 
+        $archivados = $aplicar(Proveedor::where('activo', false))
+            ->orderBy('nombre')
+            ->get();
+
         return view('proveedores.index', [
             'proveedores' => $proveedores,
+            'archivados' => $archivados,
             'hayFiltros' => $this->hayFiltros($request),
         ]);
     }
@@ -142,5 +150,22 @@ class ProveedorController extends Controller
         return redirect()
             ->route('proveedores.index')
             ->with('exito', 'Proveedor archivado.');
+    }
+
+    public function restaurar(Proveedor $proveedor): RedirectResponse
+    {
+        if ($proveedor->activo) {
+            return redirect()
+                ->route('proveedores.index')
+                ->with('error', 'El proveedor ya se encuentra activo.');
+        }
+
+        $proveedor->update([
+            'activo' => true,
+        ]);
+
+        return redirect()
+            ->route('proveedores.index')
+            ->with('exito', 'Proveedor restaurado.');
     }
 }
