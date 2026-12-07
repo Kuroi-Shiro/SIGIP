@@ -13,7 +13,7 @@
 | Administrador | admin@sigip.com | password1237 |
 | Empleado | usuario@sigip.com | password1237 |
 
-**Documentación interactiva de la API:** `/docs/api` (accesible al iniciar la aplicación; la página de documentación es pública, pero los endpoints protegidos requieren token Sanctum).
+**Documentación interactiva de la API:** `/docs/api` (iniciar sesión como Administrador).
 
 **Especificación OpenAPI:** [`codigo/docs/api/openapi.json`](codigo/docs/api/openapi.json).
 
@@ -87,20 +87,29 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-30** | Entregas | Eliminar entrega | Administrador | El sistema permitirá eliminar una entrega ya registrada | Imprescindible | Implementado |
 | **RF-31** | Entregas | Consultar entrega | Administrador, Empleado | El sistema permitirá consultar una entrega ya registrada según sus datos | Imprescindible | Implementado |
 | **RF-32** | Entregas | Validar disponibilidad de stock | Sistema | El sistema impedirá crear una entrega si no hay suficiente inventario del producto a entregar | Imprescindible | Implementado |
-| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible | Implementado |
+| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible | Parcial |
 | **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible | Implementado |
 | **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
 | **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |
 | **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible | Implementado |
 | **RF-38** | Categorías | Consultar categoría | Administrador, Empleado | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
-| **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en un formato apto para ser usado de manera externa | Imprescindible | Implementado |
-| **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en un formato apto para ser usado de manera externa | Imprescindible | Implementado |
+| **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en formato PDF descargable | Imprescindible | Implementado |
+| **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en formato PDF descargable | Imprescindible | Implementado |
 | **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible | Implementado |
 | **RF-42** | Alertas | Alerta pedido no completado | Sistema | El sistema mandará un correo al administrador cuando un pedido lleve 30 dias en estado Pendiente. | Imprescindible | Implementado |
 
 ## Actualización:
 
 Cambiamos la generacion automática de reportes por otro proceso automático gracias a la corrección del profesor. El nuevo proceso automático será una alerta automática cuando un pedido siga estando en estado Pendiente a los 30 días desde que se generó. Esto con el proposito de avisar al administrador para que pueda revisar si el pedido no se marcó como Completado o Cancelado por error, o si no se ha realizado su entrega por alguna razón.
+
+## Cambios respecto a la propuesta
+
+| Cambio | Justificación | RF afectados |
+| --- | --- | --- |
+| El reporte periódico se reemplazó por una alerta de pedidos pendientes a los 30 días. | Corrección del profesor; permite revisar pedidos que quedaron sin completar. | RF-42 |
+| El catálogo y el reporte de entregas se generan en PDF. | El PDF es el formato descargable más simple para el usuario. | RF-39, RF-40 |
+| El Administrador elige qué productos son visibles en el catálogo. | Se agregó la columna `visible_catalogo` en `productos`. | RF-14, RF-39 |
+| La clave primaria de `usuarios` se llama `usuario_id`. | Se mantuvo el nombre definido en las migraciones. | RF-01 a RF-06 |
 
 ## Criterios de Aceptación
 
@@ -369,7 +378,7 @@ Dado que la cantidad solicitada de un producto es mayor a su stock actual, cuand
 Dado que el Administrador eligió una o varias de las estadísticas disponibles, cuando abra el dashboard, entonces el sistema mostrará únicamente las estadísticas elegidas con la información actualizada.
 
 **Escenario B: Flujo de Validación o Excepción**
-- Dado que un Empleado intenta acceder al dashboard, cuando solicite esa sección, entonces el sistema le negará el acceso y mostrará el mensaje: «No cuenta con permisos para acceder a esta sección».
+- Dado que un Empleado entra al dashboard, cuando solicite esa sección, entonces el sistema mostrará su vista de inicio sin las estadísticas del Administrador..
 - Dado que no existen registros para la estadística elegida, cuando abra el dashboard, entonces el sistema mostrará el mensaje: «No hay datos para mostrar».
 
 #### RF-34 – Crear categoría
@@ -436,13 +445,13 @@ Dado que el stock actual de un producto llegó a su stock mínimo o se agotó, c
 **Escenario B: Flujo de Validación o Excepción**
 Dado que el stock actual de un producto sigue por encima de su stock mínimo, cuando el sistema actualice el inventario, entonces no enviará ningún correo al Administrador.
 
-#### RF-42 – Generar reporte periódico
+#### RF-42 – Alerta pedido no completado
 
 **Escenario A: Flujo de Éxito**
-Dado que se cumplió el lapso de tiempo establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte de movimientos y entregas de ese lapso y lo enviará por correo al Administrador.
+Dado que una entrega lleva 30 días o más en estado Pendiente, cuando el sistema ejecute la tarea programada, entonces enviará un correo al Administrador indicando la entrega pendiente.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que no hubo movimientos ni entregas durante el lapso establecido, cuando el sistema ejecute la generación programada, entonces generará el reporte indicando que no hubo registros y lo enviará por correo al Administrador.
+Dado que no existen entregas con 30 días o más en estado Pendiente, cuando el sistema ejecute la tarea programada, entonces no enviará ningún correo al Administrador.
 
 ## 7. Diagrama Entidad-Relación
 
