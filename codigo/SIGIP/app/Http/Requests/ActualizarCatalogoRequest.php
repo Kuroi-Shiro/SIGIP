@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,7 +10,14 @@ class ActualizarCatalogoRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->rol === 'Administrador';
+        return $this->user()?->rol === 'Administrador';
+    }
+
+    protected function failedAuthorization(): void
+    {
+        throw new AuthorizationException(
+            'No cuenta con permisos para modificar el catálogo.'
+        );
     }
 
     public function rules(): array

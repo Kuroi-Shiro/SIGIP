@@ -8,7 +8,7 @@ class EncabezadosSeguridadTest extends TestCase
 {
     public function test_las_paginas_web_incluyen_encabezados_de_seguridad(): void
     {
-        $this->get('/')
+        $this->get('/login')
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
@@ -44,14 +44,14 @@ class EncabezadosSeguridadTest extends TestCase
 
     public function test_no_envia_hsts_en_conexiones_http(): void
     {
-        $this->get('http://localhost/')
+        $this->get('http://localhost/login')
             ->assertOk()
             ->assertHeaderMissing('Strict-Transport-Security');
     }
 
     public function test_envia_hsts_en_conexiones_https(): void
     {
-        $this->get('https://localhost/')
+        $this->get('https://localhost/login')
             ->assertOk()
             ->assertHeader(
                 'Strict-Transport-Security',
