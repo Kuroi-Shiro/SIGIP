@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\EnviarAlertaStockBajo;
 use App\Models\Movimiento;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
@@ -102,6 +103,8 @@ class MovimientoController extends Controller
                 'observaciones' => $datos['observaciones'] ?? null,
                 'fecha_movimiento' => $datos['fecha_movimiento'] ?? now(),
             ]);
+
+            $this->programarAlertasStockBajo([$producto->id]);
         });
 
         return redirect()
@@ -143,8 +146,6 @@ class MovimientoController extends Controller
 
 
 
-    public function update( ActualizarMovimientoRequest $request, Movimiento $movimiento): RedirectResponse 
-    {
     public function update(
         ActualizarMovimientoRequest $request,
         Movimiento $movimiento
@@ -185,6 +186,8 @@ class MovimientoController extends Controller
                 'observaciones' => $datos['observaciones'] ?? null,
                 'fecha_movimiento' => $datos['fecha_movimiento'],
             ]);
+
+            $this->programarAlertasStockBajo([$productoAnterior->id, $productoNuevo->id]);
         });
 
         return redirect()
@@ -217,6 +220,8 @@ class MovimientoController extends Controller
             $movimiento->update([
                 'estado' => 'cancelado',
             ]);
+
+            $this->programarAlertasStockBajo([$producto->id]);
         });
 
         return redirect()

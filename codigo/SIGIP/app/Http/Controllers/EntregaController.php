@@ -125,12 +125,12 @@ class EntregaController extends Controller
 
     public function show(Entrega $entrega): View
     {
-        Gate::authorize('view', $entrega);
         abort_unless(
             auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(),
             403,
             'No cuenta con permisos para consultar esta entrega.'
         );
+        Gate::authorize('view', $entrega);
 
         $entrega->load(['usuario', 'productos']);
 
@@ -139,12 +139,12 @@ class EntregaController extends Controller
 
     public function edit(Entrega $entrega): View
     {
-        Gate::authorize('update', $entrega);
         abort_unless(
             auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(),
             403,
             'No cuenta con permisos para modificar esta entrega.'
         );
+        Gate::authorize('update', $entrega);
 
         $entrega->load('productos');
 
@@ -162,16 +162,12 @@ class EntregaController extends Controller
         ActualizarEntregaRequest $request,
         Entrega $entrega
     ): RedirectResponse {
-        Gate::authorize('update', $entrega);
-
-
-    public function update( ActualizarEntregaRequest $request, Entrega $entrega): RedirectResponse 
-    {
         abort_unless(
             auth()->user()->rol === 'Administrador' || $entrega->usuario_id == auth()->id(),
             403,
             'No cuenta con permisos para modificar esta entrega.'
         );
+        Gate::authorize('update', $entrega);
 
         $datos = $request->validated();
 
@@ -219,13 +215,12 @@ class EntregaController extends Controller
 
     public function destroy(Entrega $entrega): RedirectResponse
     {
+        abort_unless(auth()->user()->rol === 'Administrador', 403, 'No cuenta con permisos para eliminar entregas.');
         Gate::authorize('delete', $entrega);
 
         try {
             DB::transaction(function () use ($entrega) {
                 $entrega->productos()->detach();
-        abort_unless(auth()->user()->rol === 'Administrador', 403, 'No cuenta con permisos para eliminar entregas.');
-        $entrega->productos()->detach();
 
                 $entrega->delete();
             });
