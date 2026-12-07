@@ -461,12 +461,17 @@ El siguiente diagrama representa la estructura relacional para la base de datos 
 erDiagram
 
     USUARIOS {
-        bigint id PK
+        bigint usuario_id PK
         varchar nombre
         varchar email UK
+        timestamp email_verified_at "nullable"
         varchar password
+        text two_factor_secret "nullable"
+        text two_factor_recovery_codes "nullable"
+        timestamp two_factor_confirmed_at "nullable"
         varchar rol
-        boolean activo
+        boolean activo "default true"
+        varchar remember_token "nullable"
         timestamp created_at
         timestamp updated_at
     }
@@ -474,23 +479,24 @@ erDiagram
     CATEGORIAS {
         bigint id PK
         varchar nombre UK
-        text descripcion
-        boolean activo
+        text descripcion "nullable"
+        boolean activo "default true"
         timestamp created_at
         timestamp updated_at
     }
 
     PRODUCTOS {
         bigint id PK
-        bigint categoria_id FK
+        bigint categoria_id FK "nullable"
         varchar codigo UK
         varchar nombre
-        text descripcion
-        varchar imagen
-        decimal precio
-        int stock_actual
-        int stock_minimo
-        boolean activo
+        text descripcion "nullable"
+        varchar imagen "nullable"
+        decimal precio "10,2"
+        int stock_actual "default 0"
+        int stock_minimo "default 0"
+        boolean activo "default true"
+        boolean visible_catalogo "default true"
         timestamp created_at
         timestamp updated_at
     }
@@ -498,17 +504,17 @@ erDiagram
     PROVEEDORES {
         bigint id PK
         varchar nombre
-        varchar telefono
-        varchar email
-        varchar direccion
-        boolean activo
+        varchar telefono "nullable"
+        varchar email "nullable"
+        varchar direccion "nullable"
+        boolean activo "default true"
         timestamp created_at
         timestamp updated_at
     }
 
     PROVEEDOR_PRODUCTO {
         bigint id PK
-        bigint proveedor_id FK
+        bigint proveedor_id FK "unico junto con producto_id"
         bigint producto_id FK
         timestamp created_at
         timestamp updated_at
@@ -518,10 +524,10 @@ erDiagram
         bigint id PK
         bigint producto_id FK
         bigint usuario_id FK
-        varchar tipo
+        enum tipo "entrada, salida"
         int cantidad
-        varchar estado
-        text observaciones
+        enum estado "activo, cancelado"
+        text observaciones "nullable"
         datetime fecha_movimiento
         timestamp created_at
         timestamp updated_at
@@ -531,38 +537,129 @@ erDiagram
         bigint id PK
         bigint usuario_id FK
         varchar cliente
-        varchar telefono_cliente
+        varchar telefono_cliente "nullable"
         varchar destino
-        varchar estado
-        datetime fecha_entrega
-        text observaciones
+        enum estado "pendiente, completado, cancelado"
+        datetime fecha_entrega "nullable"
+        text observaciones "nullable"
         timestamp created_at
         timestamp updated_at
     }
 
     ENTREGA_PRODUCTO {
         bigint id PK
-        bigint entrega_id FK
+        bigint entrega_id FK "unico junto con producto_id"
         bigint producto_id FK
         int cantidad
         timestamp created_at
         timestamp updated_at
     }
 
-    CATEGORIAS ||--o{ PRODUCTOS : clasifica
+    PASSKEYS {
+        bigint id PK
+        bigint usuario_id FK
+        varchar name
+        varchar credential_id UK
+        json credential
+        timestamp last_used_at "nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
 
+    PERSONAL_ACCESS_TOKENS {
+        bigint id PK
+        varchar tokenable_type "polimorfica"
+        bigint tokenable_id "polimorfica"
+        text name
+        varchar token UK
+        text abilities "nullable"
+        timestamp last_used_at "nullable"
+        timestamp expires_at "nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    SESSIONS {
+        varchar id PK
+        bigint user_id "nullable, sin FK"
+        varchar ip_address "nullable"
+        text user_agent "nullable"
+        longtext payload
+        int last_activity
+    }
+
+    PASSWORD_RESET_TOKENS {
+        varchar email PK
+        varchar token
+        timestamp created_at "nullable"
+    }
+
+    CATEGORIAS |o--o{ PRODUCTOS : clasifica
     PROVEEDORES ||--o{ PROVEEDOR_PRODUCTO : suministra
     PRODUCTOS ||--o{ PROVEEDOR_PRODUCTO : "es suministrado por"
-
     USUARIOS ||--o{ MOVIMIENTOS : registra
     PRODUCTOS ||--o{ MOVIMIENTOS : afecta
-
     USUARIOS ||--o{ ENTREGAS : registra
-
     ENTREGAS ||--o{ ENTREGA_PRODUCTO : contiene
-    PRODUCTOS ||--o{ ENTREGA_PRODUCTO : pertenece
+    PRODUCTOS ||--o{ ENTREGA_PRODUCTO : "se incluye en"
+    USUARIOS ||--o{ PASSKEYS : posee
+    USUARIOS ||..o{ PERSONAL_ACCESS_TOKENS : genera
+    USUARIOS |o..o{ SESSIONS : inicia
+    USUARIOS ||..o| PASSWORD_RESET_TOKENS : solicita
 ```
 
+### Tablas de soporte de Laravel
+
+Se usan para la caché y las colas; no tienen relaciones con las demás tablas.
+
+```mermaid
+erDiagram
+
+    CACHE {
+        varchar key PK
+        mediumtext value
+        bigint expiration
+    }
+
+    CACHE_LOCKS {
+        varchar key PK
+        varchar owner
+        bigint expiration
+    }
+
+    JOBS {
+        bigint id PK
+        varchar queue
+        longtext payload
+        smallint attempts
+        int reserved_at "nullable"
+        int available_at
+        int created_at
+    }
+
+    JOB_BATCHES {
+        varchar id PK
+        varchar name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        mediumtext options "nullable"
+        int cancelled_at "nullable"
+        int created_at
+        int finished_at "nullable"
+    }
+
+    FAILED_JOBS {
+        bigint id PK
+        varchar uuid UK
+        varchar connection
+        varchar queue
+        longtext payload
+        longtext exception
+        timestamp failed_at
+    }
+```
 
 ## 8. API REST (JSON)
 
