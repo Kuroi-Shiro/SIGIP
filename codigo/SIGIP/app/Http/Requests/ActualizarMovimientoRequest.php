@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Movimiento;
+use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,16 +15,61 @@ class ActualizarMovimientoRequest extends FormRequest
         return true;
     }
 
-
-
     public function rules(): array
     {
+        $movimiento = $this->route('movimiento');
+
+        $idOriginal = $movimiento instanceof Movimiento
+            ? (int) $movimiento->producto_id
+            : null;
+
         return [
             'producto_id' => [
                 'required',
                 'integer',
-                Rule::exists('productos', 'id')
-                    ->where('activo', true),
+
+                Rule::exists('productos', 'id')->where(
+                    function (Builder $consulta) use ($idOriginal): void {
+                        $consulta->where(
+                            function (Builder $opciones) use ($idOriginal): void {
+                                $opciones->where('activo', true);
+
+                                if ($idOriginal !== null) {
+                                    $opciones->orWhere('id', $idOriginal);
+                                }
+                            }
+                        );
+                    }
+                ),
+
+                function (
+                    string $atributo,
+                    mixed $valor,
+                    Closure $fallar
+                ) use ($movimiento): void {
+                    if (! $movimiento instanceof Movimiento) {
+                        return;
+                    }
+
+                    if ((int) $valor !== (int) $movimiento->producto_id) {
+                        return;
+                    }
+
+                    $productoOriginal = $movimiento->producto;
+
+                    if (
+                        $productoOriginal
+                        && ! $productoOriginal->activo
+                        && (
+                            $this->input('tipo') !== $movimiento->tipo
+                            || (int) $this->input('cantidad') !== (int) $movimiento->cantidad
+                        )
+                    ) {
+                        $fallar(
+                            'El producto original está archivado. Para conservarlo, no cambie el tipo ni la cantidad; puede modificar la fecha y las observaciones.'
+                        );
+                    }
+                },
             ],
 
             'tipo' => [
@@ -46,8 +94,6 @@ class ActualizarMovimientoRequest extends FormRequest
             ],
         ];
     }
-
-    
 
     public function messages(): array
     {

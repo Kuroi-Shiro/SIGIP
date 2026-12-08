@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltraListados;
+use App\Http\Requests\ActualizarMovimientoRequest;
+use App\Http\Requests\GuardarMovimientoRequest;
 use App\Jobs\EnviarAlertaStockBajo;
 use App\Models\Movimiento;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
-use App\Http\Controllers\Concerns\FiltraListados;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
-use App\Http\Requests\ActualizarMovimientoRequest;
-use App\Http\Requests\GuardarMovimientoRequest;
 
 class MovimientoController extends Controller
 {
@@ -33,7 +33,6 @@ class MovimientoController extends Controller
 
         $consulta = Movimiento::with(['producto', 'usuario']);
 
-        // El empleado solo ve sus propios movimientos; los filtros se aplican encima.
         if (! $esAdmin) {
             $consulta->where('usuario_id', auth()->id());
         }
@@ -41,9 +40,9 @@ class MovimientoController extends Controller
         $consulta
             ->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar, $esAdmin) {
                 $w->whereHas('producto', fn ($p) => $p->where(function ($x) use ($buscar) {
-                        $x->where('nombre', 'like', "%{$buscar}%")
-                            ->orWhere('codigo', 'like', "%{$buscar}%");
-                    }))
+                    $x->where('nombre', 'like', "%{$buscar}%")
+                        ->orWhere('codigo', 'like', "%{$buscar}%");
+                }))
                     ->orWhere('observaciones', 'like', "%{$buscar}%");
 
                 if (ctype_digit($buscar)) {
@@ -59,15 +58,16 @@ class MovimientoController extends Controller
             ->when($desde !== null, fn ($q) => $q->whereDate('fecha_movimiento', '>=', $desde))
             ->when($hasta !== null, fn ($q) => $q->whereDate('fecha_movimiento', '<=', $hasta));
 
-        $movimientos = $consulta->orderByDesc('fecha_movimiento')->paginate(10)->withQueryString();
+        $movimientos = $consulta
+            ->orderByDesc('fecha_movimiento')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('movimientos.index', [
             'movimientos' => $movimientos,
             'hayFiltros' => $this->hayFiltros($request),
         ]);
     }
-
-
 
     public function create(): View
     {
@@ -77,8 +77,6 @@ class MovimientoController extends Controller
 
         return view('movimientos.create', compact('productos'));
     }
-
-
 
     public function store(GuardarMovimientoRequest $request): RedirectResponse
     {
@@ -112,15 +110,15 @@ class MovimientoController extends Controller
             ->with('exito', 'Movimiento registrado correctamente.');
     }
 
-
-
     public function show(Movimiento $movimiento): View
     {
         abort_unless(
-            auth()->user()->rol === 'Administrador' || $movimiento->usuario_id == auth()->id(),
+            auth()->user()->rol === 'Administrador'
+                || $movimiento->usuario_id == auth()->id(),
             403,
             'No cuenta con permisos para consultar este movimiento.'
         );
+
         Gate::authorize('view', $movimiento);
 
         $movimiento->load(['producto', 'usuario']);
@@ -128,13 +126,17 @@ class MovimientoController extends Controller
         return view('movimientos.show', compact('movimiento'));
     }
 
-
-
     public function edit(Movimiento $movimiento): View
     {
         Gate::authorize('update', $movimiento);
 
-        $productos = Producto::where('activo', true)
+        // Mostrar productos activos y el producto original,
+        // incluso cuando este se encuentre archivado.
+        $productos = Producto::query()
+            ->where(function ($consulta) use ($movimiento) {
+                $consulta->where('activo', true)
+                    ->orWhere('id', $movimiento->producto_id);
+            })
             ->orderBy('nombre')
             ->get();
 
@@ -143,8 +145,6 @@ class MovimientoController extends Controller
             compact('movimiento', 'productos')
         );
     }
-
-
 
     public function update(
         ActualizarMovimientoRequest $request,
@@ -161,41 +161,50 @@ class MovimientoController extends Controller
                 ]);
             }
 
-            $productoAnterior = Producto::lockForUpdate()
-                ->findOrFail($movimiento->producto_id);
+            $cambiaInventario =
+                (int) $movimiento->producto_id !== (int) $datos['producto_id']
+                || $movimiento->tipo !== $datos['tipo']
+                || (int) $movimiento->cantidad !== (int) $datos['cantidad'];
 
-            $this->revertirMovimiento(
-                $productoAnterior,
-                $movimiento->tipo,
-                $movimiento->cantidad
-            );
+            if ($cambiaInventario) {
+                $productoAnterior = Producto::lockForUpdate()
+                    ->findOrFail($movimiento->producto_id);
 
-            $productoNuevo = Producto::lockForUpdate()
-                ->findOrFail($datos['producto_id']);
+                $this->revertirMovimiento(
+                    $productoAnterior,
+                    $movimiento->tipo,
+                    $movimiento->cantidad
+                );
 
-            $this->aplicarMovimiento(
-                $productoNuevo,
-                $datos['tipo'],
-                $datos['cantidad']
-            );
+                $productoNuevo = Producto::lockForUpdate()
+                    ->findOrFail($datos['producto_id']);
 
+                $this->aplicarMovimiento(
+                    $productoNuevo,
+                    $datos['tipo'],
+                    $datos['cantidad']
+                );
+
+                $this->programarAlertasStockBajo([
+                    $productoAnterior->id,
+                    $productoNuevo->id,
+                ]);
+            }
+
+            // Editar fecha u observaciones sin recalcular existencias.
             $movimiento->update([
-                'producto_id' => $productoNuevo->id,
+                'producto_id' => $datos['producto_id'],
                 'tipo' => $datos['tipo'],
                 'cantidad' => $datos['cantidad'],
                 'observaciones' => $datos['observaciones'] ?? null,
                 'fecha_movimiento' => $datos['fecha_movimiento'],
             ]);
-
-            $this->programarAlertasStockBajo([$productoAnterior->id, $productoNuevo->id]);
         });
 
         return redirect()
             ->route('movimientos.index')
             ->with('exito', 'Movimiento actualizado correctamente.');
     }
-
-
 
     public function cancelar(Movimiento $movimiento): RedirectResponse
     {
@@ -229,8 +238,6 @@ class MovimientoController extends Controller
             ->with('exito', 'Movimiento cancelado correctamente.');
     }
 
-
-
     private function aplicarMovimiento(
         Producto $producto,
         string $tipo,
@@ -238,7 +245,6 @@ class MovimientoController extends Controller
     ): void {
         if ($tipo === 'entrada') {
             $producto->increment('stock_actual', $cantidad);
-
             return;
         }
 
@@ -253,8 +259,6 @@ class MovimientoController extends Controller
         }
     }
 
-    
-
     private function revertirMovimiento(
         Producto $producto,
         string $tipo,
@@ -268,7 +272,6 @@ class MovimientoController extends Controller
             }
 
             $producto->decrement('stock_actual', $cantidad);
-
             return;
         }
 

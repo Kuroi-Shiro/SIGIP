@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class MovimientoFactory extends Factory
 {
-
     protected $model = Movimiento::class;
 
     /**
@@ -23,9 +22,13 @@ class MovimientoFactory extends Factory
     public function definition(): array
     {
         return [
-            //
-            'producto_id' => Producto::inRandomOrder()->first()?->id ?? Producto::factory(),
-            'usuario_id' => Usuario::inRandomOrder()->first()?->usuario_id ?? Usuario::factory(),
+            'producto_id' => Producto::where('activo', true)
+                ->inRandomOrder()
+                ->first()?->id ?? Producto::factory()->state(['activo' => true]),
+
+            'usuario_id' => Usuario::inRandomOrder()
+                ->first()?->usuario_id ?? Usuario::factory(),
+
             'tipo' => fake()->randomElement(['entrada', 'salida']),
             'cantidad' => fake()->numberBetween(1, 100),
             'estado' => fake()->randomElement(['activo', 'cancelado']),
