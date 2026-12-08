@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Usuario;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -51,6 +53,18 @@ class ActualizarUsuarioRequest extends FormRequest
             'rol' => [
                 'required',
                 'in:Administrador,Empleado',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $usuarioEditado = $this->route('usuario');
+
+                    if (
+                        $usuarioEditado instanceof Usuario
+                        && $this->user()?->is($usuarioEditado)
+                        && $this->user()->rol === 'Administrador'
+                        && $value === 'Empleado'
+                    ) {
+                        $fail('No puede cambiar el rol de su propia cuenta a Empleado.');
+                    }
+                },
             ],
         ];
     }
