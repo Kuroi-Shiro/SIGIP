@@ -73,9 +73,8 @@ Servidor virtual en AWS EC2 con openSUSE Leap, Nginx, PHP-FPM 8.4 y MariaDB. Se 
 3. Instalar dependencias:
    ```bash
    composer install --no-dev --optimize-autoloader
-   npm install
-   npm run build
    ```
+   Los estilos se compilan con `npm run build` en la computadora de desarrollo y la carpeta `public/build` se copia al servidor con `scp`, porque la instancia tiene poca memoria.
 4. Crear la base de datos y el usuario en MariaDB.
 5. Copiar `.env.example` a `.env` y llenar las variables de la sección 3.1.
 6. Generar la clave y preparar la base:
@@ -103,7 +102,7 @@ Description=Worker de colas SIGIP
 After=network.target mariadb.service
 
 [Service]
-User=www-data
+User=wwwrun
 Restart=always
 WorkingDirectory=/ruta/al/proyecto/codigo/SIGIP
 ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3
@@ -116,7 +115,7 @@ sudo systemctl enable --now sigip-worker
 ```
 Después de cada despliegue: `php artisan queue:restart`.
 
-**Scheduler (cron)**, con `crontab -u www-data -e`:
+**Scheduler (cron)**, con `crontab -u wwwrun -e`:
 ```cron
 * * * * * cd /ruta/al/proyecto/codigo/SIGIP && php artisan schedule:run >> /dev/null 2>&1
 ```
