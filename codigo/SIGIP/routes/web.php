@@ -9,9 +9,9 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\InicioController;
 
-
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
+Route::get('/', InicioController::class)->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
  Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');
