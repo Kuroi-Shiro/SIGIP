@@ -87,13 +87,29 @@ class CategoriaController extends Controller
 
     public function destroy(Categoria $categoria): RedirectResponse
     {
+        // Incluye productos activos y archivados: ambos conservarán sus datos.
+        $productosAfectados = $categoria->productos()->count();
+
         try {
+            // La FK de productos.categoria_id usa nullOnDelete().
             $categoria->delete();
         } catch (Throwable $e) {
             return $this->falloAlGuardar($e, 'eliminar');
         }
 
-        return redirect()->route('categorias.index')->with('exito', 'Categoría eliminada.');
+        $respuesta = redirect()->route('categorias.index');
+
+        if ($productosAfectados === 0) {
+            return $respuesta->with('exito', 'Categoría eliminada correctamente. No tenía productos asociados.');
+        }
+
+        $mensaje = $productosAfectados === 1
+            ? 'Categoría eliminada. 1 producto se conservó y quedó sin categoría.'
+            : "Categoría eliminada. {$productosAfectados} productos se conservaron y quedaron sin categoría.";
+
+        return $respuesta
+            ->with('exito', $mensaje)
+            ->with('productos_sin_categoria_despues_eliminar', $productosAfectados);
     }
 
 

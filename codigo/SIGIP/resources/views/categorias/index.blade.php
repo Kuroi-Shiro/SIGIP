@@ -23,8 +23,19 @@
         </a>
     </div>
 
+    @if(session('productos_sin_categoria_despues_eliminar'))
+        <div class="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm" role="status">
+            Los productos siguen registrados y pueden recibir otra categoría.
+            <a href="{{ route('productos.index', ['categoria_id' => 'sin_categoria']) }}"
+               class="font-semibold text-primary hover:underline">
+                Ver productos sin categoría
+            </a>
+            y usar la opción «Asignar categoría».
+        </div>
+    @endif
+
     {{-- Activas --}}
-        <x-filtros placeholder="Nombre o descripción…" />
+    <x-filtros placeholder="Nombre o descripción…" />
 
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -66,7 +77,7 @@
                                     </form>
 
                                     <form action="{{ route('categorias.destroy', $categoria) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                          onsubmit="return confirm('Esta categoría tiene {{ $categoria->productos_count }} {{ $categoria->productos_count === 1 ? 'producto asociado' : 'productos asociados' }}. {{ $categoria->productos_count === 0 ? '¿Desea eliminarla?' : 'Los productos se conservarán, pero quedarán sin categoría. Podrá reasignarlos desde Productos. ¿Desea continuar?' }}');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-danger hover:underline">Eliminar</button>

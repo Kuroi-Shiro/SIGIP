@@ -28,7 +28,7 @@
             @endif
 
             <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
-                  onsubmit="return confirm('¿Eliminar esta categoría?');">
+                  onsubmit="return confirm('Esta categoría tiene {{ $categoria->productos->count() }} {{ $categoria->productos->count() === 1 ? 'producto asociado' : 'productos asociados' }}. {{ $categoria->productos->count() === 0 ? '¿Desea eliminarla?' : 'Los productos se conservarán, pero quedarán sin categoría. Podrá reasignarlos desde Productos. ¿Desea continuar?' }}');">
                 @csrf
                 @method('DELETE')
                 <button type="submit"

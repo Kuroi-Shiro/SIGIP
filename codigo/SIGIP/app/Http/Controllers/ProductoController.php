@@ -21,16 +21,18 @@ class ProductoController extends Controller
     {
         $buscar = $this->texto($request);
         $categoriaId = $this->entero($request, 'categoria_id');
+        $sinCategoria = $request->query('categoria_id') === 'sin_categoria';
         $stock = $this->opcion($request, 'stock', ['bajo', 'sin']);
 
         // Búsqueda y categoría se aplican a activos y archivados
-        $aplicar = function ($consulta) use ($buscar, $categoriaId) {
+        $aplicar = function ($consulta) use ($buscar, $categoriaId, $sinCategoria) {
             $consulta->when($buscar !== null, fn ($q) => $q->where(function ($w) use ($buscar) {
                 $w->where('nombre', 'like', "%{$buscar}%")
                     ->orWhere('codigo', 'like', "%{$buscar}%")
                     ->orWhere('descripcion', 'like', "%{$buscar}%");
             }));
-            $consulta->when($categoriaId !== null, fn ($q) => $q->where('categoria_id', $categoriaId));
+            $consulta->when($sinCategoria, fn ($q) => $q->whereNull('categoria_id'));
+            $consulta->when(! $sinCategoria && $categoriaId !== null, fn ($q) => $q->where('categoria_id', $categoriaId));
 
             return $consulta;
         };
@@ -45,10 +47,14 @@ class ProductoController extends Controller
 
         $archivados = $aplicar(Producto::where('activo', false))->orderBy('nombre')->get();
 
+        // El componente x-filtro-select acepta claves de texto y numéricas.
+        $categoriasFiltro = ['sin_categoria' => 'Sin categoría']
+            + Categoria::where('activo', true)->orderBy('nombre')->pluck('nombre', 'id')->all();
+
         return view('productos.index', [
             'productos' => $productos,
             'archivados' => $archivados,
-            'categoriasFiltro' => Categoria::where('activo', true)->orderBy('nombre')->pluck('nombre', 'id'),
+            'categoriasFiltro' => $categoriasFiltro,
             'hayFiltros' => $this->hayFiltros($request),
         ]);
     }

@@ -25,6 +25,15 @@
         <x-filtro-select name="stock" label="Stock" todas="Todo" :opciones="['bajo' => 'Stock bajo', 'sin' => 'Sin stock']" />
     </x-filtros>
 
+    @if(request()->query('categoria_id') === 'sin_categoria')
+        <div class="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm" role="status">
+            Está viendo productos que no tienen una categoría asignada.
+            @if(auth()->user()->rol === 'Administrador')
+                Para clasificarlos, seleccione «Asignar categoría» y elija una categoría activa.
+            @endif
+        </div>
+    @endif
+
     <div class="bg-white border border-line rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
@@ -64,7 +73,9 @@
                                 <td class="py-3 px-4 text-right flex justify-end gap-3 font-medium text-xs">
                                     <a href="{{ route('productos.show', $producto) }}" class="text-info hover:underline">Ver</a>
                                     @if(auth()->user()->rol === 'Administrador')
-                                        <a href="{{ route('productos.edit', $producto) }}" class="text-primary hover:underline">Editar</a>
+                                        <a href="{{ route('productos.edit', $producto) }}" class="text-primary hover:underline">
+                                            {{ $producto->categoria_id === null ? 'Asignar categoría' : 'Editar' }}
+                                        </a>
                                         <form action="{{ route('productos.archivar', $producto) }}" method="POST" class="inline" onsubmit="return confirm('¿Archivar este producto?');">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="text-muted hover:text-ink hover:underline">Archivar</button>
@@ -103,14 +114,20 @@
                             <div class="font-medium text-sm text-muted">{{ $producto->nombre }}</div>
                             <p class="text-xs text-muted/60 font-mono mt-0.5">{{ $producto->codigo }}</p>
                         </div>
-                        <form action="{{ route('productos.restaurar', $producto) }}" method="POST"
-                              onsubmit="return confirm('¿Restaurar este producto?');">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="text-xs px-2.5 py-1 rounded-lg border border-line text-muted hover:border-success hover:text-success transition-colors">
-                                Restaurar
-                            </button>
-                        </form>
+                        <div class="flex items-center gap-3">
+                            @if($producto->categoria_id === null)
+                                <a href="{{ route('productos.edit', $producto) }}"
+                                   class="text-xs text-primary hover:underline">Asignar categoría</a>
+                            @endif
+                            <form action="{{ route('productos.restaurar', $producto) }}" method="POST"
+                                  onsubmit="return confirm('¿Restaurar este producto?');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="text-xs px-2.5 py-1 rounded-lg border border-line text-muted hover:border-success hover:text-success transition-colors">
+                                    Restaurar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @endforeach
             </div>
