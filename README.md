@@ -76,10 +76,10 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible | Implementado |
 | **RF-20** | Movimientos | Registrar entrada de mercancía | Administrador, Empleado | El sistema permitirá registrar una entrada de mercancía y actualiza el inventario actual automáticamente. | Imprescindible | Implementado |
 | **RF-21** | Movimientos | Registrar salida de mercancía | Administrador, Empleado | El sistema permitirá marcar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
-| **RF-22** | Movimientos | Cancelar entrada de mercancía | Administrador, Empleado | El sistema permitirá cancelar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
-| **RF-23** | Movimientos | Cancelar salida de mercancía | Administrador, Empleado | El sistema permitirá cancelar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
-| **RF-24** | Movimientos | Modificar entrada de mercancía | Administrador, Empleado | El sistema permitirá modificar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
-| **RF-25** | Movimientos | Modificar salida de mercancía | Administrador, Empleado | El sistema permitirá modificar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-22** | Movimientos | Cancelar entrada de mercancía | Administrador | El sistema permitirá cancelar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-23** | Movimientos | Cancelar salida de mercancía | Administrador | El sistema permitirá cancelar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-24** | Movimientos | Modificar entrada de mercancía | Administrador | El sistema permitirá modificar una entrada de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
+| **RF-25** | Movimientos | Modificar salida de mercancía | Administrador | El sistema permitirá modificar una salida de mercancía y actualizar el inventario actual automáticamente | Imprescindible | Implementado |
 | **RF-26** | Movimientos | Consultar entrada de mercancía | Administrador, Empleado | El sistema permitirá consultar las entradas de mercancía y filtrarlas según sus datos | Imprescindible | Implementado |
 | **RF-27** | Movimientos | Consultar salida de mercancía | Administrador, Empleado | El sistema permitirá consultar las salidas de mercancía y filtrarlas según sus datos | Imprescindible | Implementado |
 | **RF-28** | Entregas | Crear entrega | Administrador, Empleado | El sistema permitirá crear una entrega, seleccionando productos, cantidades, destino, cliente y estado. | Imprescindible | Implementado |
@@ -92,7 +92,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
 | **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |
 | **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible | Implementado |
-| **RF-38** | Categorías | Consultar categoría | Administrador, Empleado | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
+| **RF-38** | Categorías | Consultar categoría | Administrador | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
 | **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en formato PDF descargable | Imprescindible | Implementado |
 | **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en formato PDF descargable | Imprescindible | Implementado |
 | **RF-41** | Alertas | Alertar stock mínimo | Sistema | El sistema mandará un correo al administrador cuando un producto se encuentre en su stock mínimo. | Imprescindible | Implementado |
@@ -110,6 +110,8 @@ Cambiamos la generacion automática de reportes por otro proceso automático gra
 | El catálogo y el reporte de entregas se generan en PDF. | El PDF es el formato descargable más simple para el usuario. | RF-39, RF-40 |
 | El Administrador elige qué productos son visibles en el catálogo. | Se agregó la columna `visible_catalogo` en `productos`. | RF-14, RF-39 |
 | La clave primaria de `usuarios` se llama `usuario_id`. | Se mantuvo el nombre definido en las migraciones. | RF-01 a RF-06 |
+| Solo el Administrador puede modificar y cancelar movimientos | Se protege el inventario de cambios erroneos hechos por empleados | RF-22, RF-23, RF-24, RF-25 |
+| Solo el Administrador consulta categorías | Los empleados solo usan la categoría al ver productos | RF-38 |
 
 ## Criterios de Aceptación
 
