@@ -41,7 +41,7 @@ flowchart LR
 | Movimientos: editar y cancelar | ✔ | ✘ (403) |
 | Entregas: crear, consultar, editar | ✔ (todas) | ✔ (solo las propias) |
 | Entregas: eliminar | ✔ | ✘ (403) |
-| Reporte de entregas (PDF) | ✔ | Según `EntregaReporteController` |
+| Reporte de entregas (PDF) | ✔ (todas) | ✔ (solo las propias) |
 | API: catálogo público | ✔ | ✔ (sin token) |
 | API: consultar entrega con token | ✔ | ✔ |
 
@@ -64,12 +64,12 @@ flowchart LR
 
 ### 3.2 Plataforma elegida
 
-**PENDIENTE:** escribir aquí la plataforma (por ejemplo, servidor virtual con Nginx, PHP-FPM, MariaDB y systemd) y por qué se eligió.
+Servidor virtual en AWS EC2 con openSUSE Leap, Nginx, PHP-FPM 8.4 y MariaDB. Se eligió porque repite lo visto en la práctica de despliegue, permite mantener el worker de colas y el scheduler en ejecución, guarda los archivos subidos en disco y las cuentas nuevas reciben créditos. El HTTPS se hace con un subdominio de DuckDNS y certbot, con IP elástica y solo los puertos 80 y 443 abiertos (el 22 solo para nuestra IP).
 
 ### 3.3 Procedimiento de despliegue
 
 1. Instalar PHP 8.4 con las extensiones de Laravel, Composer, Node.js y npm, Nginx y MariaDB.
-2. Clonar el repositorio y entrar a la carpeta `codigo`.
+2. Clonar el repositorio y entrar a la carpeta `codigo/SIGIP`.
 3. Instalar dependencias:
    ```bash
    composer install --no-dev --optimize-autoloader
@@ -91,7 +91,7 @@ flowchart LR
    php artisan route:cache
    php artisan view:cache
    ```
-9. Configurar Nginx con la raíz en `codigo/public` y activar HTTPS.
+9. Configurar Nginx con la raíz en `codigo/SIGIP/public` y activar HTTPS.
 10. Verificar con `APP_ENV=production` y `APP_DEBUG=false`.
 
 ### 3.4 Worker de colas y scheduler en ejecución
@@ -105,7 +105,7 @@ After=network.target mariadb.service
 [Service]
 User=www-data
 Restart=always
-WorkingDirectory=/ruta/al/proyecto/codigo
+WorkingDirectory=/ruta/al/proyecto/codigo/SIGIP
 ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3
 
 [Install]
@@ -118,7 +118,7 @@ Después de cada despliegue: `php artisan queue:restart`.
 
 **Scheduler (cron)**, con `crontab -u www-data -e`:
 ```cron
-* * * * * cd /ruta/al/proyecto/codigo && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /ruta/al/proyecto/codigo/SIGIP && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 Nota: si el usuario de systemd o cron cambia, ajustar `User=` y la tabla de permisos de `storage`.
