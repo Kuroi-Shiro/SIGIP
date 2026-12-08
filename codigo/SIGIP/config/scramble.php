@@ -2,6 +2,7 @@
 
 use Dedoc\Scramble\OpenApiVersion;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
+use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 
 return [
     'api_path' => 'api',
@@ -72,6 +73,7 @@ return [
 
     'middleware' => [
         'web',
+        RestrictedDocsAccess::class,
     ],
 
     'extensions' => [],
