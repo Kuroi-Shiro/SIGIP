@@ -68,10 +68,18 @@ class GuardarProductoRequest extends FormRequest
             ],
 
             'imagen' => [
-                'required',
+                'required_without:imagen_url',
+                'nullable',
                 'image',
                 'mimes:jpeg,png,jpg,webp',
                 'max:2048',
+            ],
+
+            'imagen_url' => [
+                'required_without:imagen',
+                'nullable',
+                'url:http,https',
+                'max:255',
             ],
         ];
     }
@@ -107,7 +115,10 @@ class GuardarProductoRequest extends FormRequest
             'stock_minimo.required' => 'El stock mínimo es obligatorio.',
             'stock_minimo.integer' => 'El stock mínimo debe ser un número entero.',
             'stock_minimo.min' => 'El stock mínimo no puede ser negativo.',
-            'imagen.required' => 'La imagen del producto es obligatoria.',
+            'imagen.required_without' => 'Sube una imagen o ingresa un enlace de imagen.',
+            'imagen_url.required_without' => 'Sube una imagen o ingresa un enlace de imagen.',
+            'imagen_url.url' => 'El enlace debe ser una URL válida que empiece con http:// o https://.',
+            'imagen_url.max' => 'El enlace no puede exceder los 255 caracteres.',
             'imagen.image' => 'El archivo debe ser una imagen.',
             'imagen.mimes' => 'La imagen debe ser JPG, JPEG, PNG o WebP.',
             'imagen.max' => 'La imagen no puede superar los 2 MB.',

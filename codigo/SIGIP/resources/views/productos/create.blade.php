@@ -106,11 +106,7 @@
             @error('descripcion') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
 
-        <div class="mb-6">
-            <label for="imagen" class="block text-sm font-medium text-ink mb-1">Imagen (URL o archivo)</label>
-            <input type="text" id="imagen" name="imagen" value="{{ old('imagen') }}" placeholder="ruta/o/url/de/imagen.jpg"
-                   class="w-full border border-line rounded-lg px-3 py-2 text-sm outline-none transition-colors focus:border-primary">
-        </div>
+        @include('productos._imagen')
 
         <div class="flex justify-end gap-3">
             <a href="{{ route('productos.index') }}"

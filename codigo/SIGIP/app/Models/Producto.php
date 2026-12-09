@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Producto extends Model
 {
@@ -37,6 +39,30 @@ class Producto extends Model
             'activo' => 'boolean',
             'visible_catalogo' => 'boolean',
         ];
+    }
+
+    /**
+     * URL pública de la imagen: enlace externo tal cual, o archivo del disco público.
+     */
+    protected function urlImagen(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->imagen) {
+                return null;
+            }
+
+            return Str::startsWith($this->imagen, ['http://', 'https://'])
+                ? $this->imagen
+                : asset('storage/' . ltrim($this->imagen, '/'));
+        });
+    }
+
+    /**
+     * Indica si la imagen es un archivo guardado en el servidor (no un enlace externo).
+     */
+    public function imagenEsLocal(): bool
+    {
+        return $this->imagen && ! Str::startsWith($this->imagen, ['http://', 'https://']);
     }
 
     /**

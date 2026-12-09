@@ -71,35 +71,7 @@
             </button>
         </form>
 
-        <div class="mt-6">
-            <p class="text-xs text-muted text-center mb-3">Acceso rápido para prototipo:</p>
-
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="credencialesAdmin()"
-                    class="border border-line hover:border-muted bg-transparent text-ink font-medium py-2.5 rounded-lg text-sm transition-colors">
-                    Admin demo
-                </button>
-
-                <button type="button" onclick="credencialesUsuario()"
-                    class="border border-line hover:border-muted bg-transparent text-ink font-medium py-2.5 rounded-lg text-sm transition-colors">
-                    Empleado demo
-                </button>
-            </div>
-        </div>
     </div>
 
-    <script>
-        // Credenciales reales creadas por UsuarioSeeder
-        const adminPrueba   = { email: 'admin@sigip.com',   password: 'password1237' };
-        const usuarioPrueba = { email: 'usuario@sigip.com', password: 'password1237' };
-
-        function llenarCredenciales(cuenta) {
-            document.getElementById('email').value = cuenta.email;
-            document.getElementById('password').value = cuenta.password;
-        }
-
-        function credencialesAdmin()   { llenarCredenciales(adminPrueba); }
-        function credencialesUsuario() { llenarCredenciales(usuarioPrueba); }
-    </script>
 </body>
 </html>

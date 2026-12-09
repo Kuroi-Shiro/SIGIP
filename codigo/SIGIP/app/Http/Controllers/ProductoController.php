@@ -72,10 +72,8 @@ class ProductoController extends Controller
     {
         $datos = $request->validated();
 
-        if ($request->hasFile('imagen')) {
-            $datos['imagen'] = $request->file('imagen')
-                ->store('productos', 'public');
-        }
+        $datos['imagen'] = $this->resolverImagen($request);
+        unset($datos['imagen_url']);
 
         $datos['activo'] = true;
 
@@ -106,13 +104,16 @@ class ProductoController extends Controller
     {
         $datos = $request->validated();
 
-        if ($request->hasFile('imagen')) {
-            if ($producto->imagen) {
+        unset($datos['imagen_url']);
+
+        $nueva = $this->resolverImagen($request);
+
+        if ($nueva !== null) {
+            if ($producto->imagenEsLocal()) {
                 Storage::disk('public')->delete($producto->imagen);
             }
 
-            $datos['imagen'] = $request->file('imagen')
-                ->store('productos', 'public');
+            $datos['imagen'] = $nueva;
         } else {
             unset($datos['imagen']);
         }
@@ -133,7 +134,7 @@ class ProductoController extends Controller
                 ->with('error', 'No se puede eliminar un producto con movimientos o entregas. Archívalo en su lugar.');
         }
 
-        if ($producto->imagen) {
+        if ($producto->imagenEsLocal()) {
             Storage::disk('public')->delete($producto->imagen);
         }
 
@@ -176,5 +177,20 @@ class ProductoController extends Controller
         return redirect()
             ->route('productos.index')
             ->with('exito', 'Producto restaurado.');
+    }
+
+    /**
+     * Devuelve el valor a guardar en `imagen`: ruta del archivo subido (tiene prioridad),
+     * la URL externa, o null si no se envió ninguna.
+     */
+    private function resolverImagen(Request $request): ?string
+    {
+        if ($request->hasFile('imagen')) {
+            return $request->file('imagen')->store('productos', 'public');
+        }
+
+        $url = trim((string) $request->input('imagen_url'));
+
+        return $url !== '' ? $url : null;
     }
 }

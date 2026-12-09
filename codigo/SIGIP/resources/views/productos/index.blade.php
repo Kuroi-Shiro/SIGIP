@@ -53,9 +53,16 @@
                         <tr class="hover:bg-surface/30 transition-colors">
                                 <td class="py-3 px-4 font-mono text-xs text-muted">{{ $producto->codigo }}</td>
                                 <td class="py-3 px-4 font-medium text-ink">
-                                    <a href="{{ route('productos.show', $producto) }}" class="hover:text-primary transition-colors">
-                                        {{ $producto->nombre }}
-                                    </a>
+                                    <div class="flex items-center gap-3">
+                                        @if($producto->url_imagen)
+                                            <img src="{{ $producto->url_imagen }}" alt="" class="w-10 h-10 rounded-lg object-cover border border-line">
+                                        @else
+                                            <div class="w-10 h-10 rounded-lg bg-surface border border-line"></div>
+                                        @endif
+                                        <a href="{{ route('productos.show', $producto) }}" class="hover:text-primary transition-colors">
+                                            {{ $producto->nombre }}
+                                        </a>
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4 text-muted">{{ $producto->categoria->nombre ?? 'Sin categoría' }}</td>
                                 <td class="py-3 px-4 font-mono text-xs">${{ number_format($producto->precio, 2) }}</td>

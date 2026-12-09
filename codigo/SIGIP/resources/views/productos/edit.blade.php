@@ -107,6 +107,8 @@
             @error('descripcion') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
 
+        @include('productos._imagen', ['producto' => $producto])
+
         <div class="flex justify-end gap-3">
             <a href="{{ route('productos.index') }}"
                class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:bg-surface transition-colors">Cancelar</a>
