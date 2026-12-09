@@ -65,8 +65,8 @@
                                     <td class="py-3 px-4">
                                         <div class="flex items-center gap-3">
                                             @if($producto->imagen)
-                                                <img src="{{ $producto->url_imagen }}"
-                                                     alt="" class="w-10 h-10 rounded-lg object-cover border border-line">
+                                                <img src="{{ $producto->url_imagen }}" referrerpolicy="no-referrer"
+                                                    alt="" class="w-10 h-10 rounded-lg object-cover border border-line">
                                             @else
                                                 <div class="w-10 h-10 rounded-lg bg-surface border border-line"></div>
                                             @endif
@@ -147,8 +147,8 @@
                 @foreach($productos as $producto)
                     <div class="bg-white border border-line rounded-xl overflow-hidden">
                         @if($producto->imagen)
-                            <img src="{{ $producto->url_imagen }}"
-                                 alt="{{ $producto->nombre }}" class="w-full h-40 object-cover">
+                            <img src="{{ $producto->url_imagen }}" referrerpolicy="no-referrer"
+                                alt="{{ $producto->nombre }}" class="w-full h-40 object-cover">
                         @else
                             <div class="w-full h-40 bg-surface"></div>
                         @endif

@@ -36,8 +36,8 @@
             <h3 class="font-semibold text-sm mb-4 pb-3 border-b border-line">Información del Producto</h3>
 
             @if($producto->url_imagen)
-                <img src="{{ $producto->url_imagen }}" alt="{{ $producto->nombre }}"
-                     class="w-full max-h-80 object-contain rounded-lg border border-line bg-surface mb-4">
+                <img src="{{ $producto->url_imagen }}" referrerpolicy="no-referrer" alt="{{ $producto->nombre }}"
+                    class="w-full max-h-80 object-contain rounded-lg border border-line bg-surface mb-4">
             @else
                 <div class="w-full h-40 rounded-lg border border-line bg-surface mb-4 flex items-center justify-center text-xs text-muted">
                     Sin imagen

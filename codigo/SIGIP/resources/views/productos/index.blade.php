@@ -55,7 +55,7 @@
                                 <td class="py-3 px-4 font-medium text-ink">
                                     <div class="flex items-center gap-3">
                                         @if($producto->url_imagen)
-                                            <img src="{{ $producto->url_imagen }}" alt="" class="w-10 h-10 rounded-lg object-cover border border-line">
+                                            <img src="{{ $producto->url_imagen }}" referrerpolicy="no-referrer" alt="" class="w-10 h-10 rounded-lg object-cover border border-line">
                                         @else
                                             <div class="w-10 h-10 rounded-lg bg-surface border border-line"></div>
                                         @endif
