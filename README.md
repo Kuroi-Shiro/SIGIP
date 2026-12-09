@@ -6,7 +6,7 @@
 - [23410283 - Daniel Omar Soto Jiménez]
 - [23410295 - Omar Gerardo López Alvarado]
 
-**URL pública:** Pendiente de publicación en HTTPS (agregar la dirección definitiva cuando esté disponible).
+**URL pública:** https://sigip.duckdns.org
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-30** | Entregas | Eliminar entrega | Administrador | El sistema permitirá eliminar una entrega ya registrada | Imprescindible | Implementado |
 | **RF-31** | Entregas | Consultar entrega | Administrador, Empleado | El sistema permitirá consultar una entrega ya registrada según sus datos | Imprescindible | Implementado |
 | **RF-32** | Entregas | Validar disponibilidad de stock | Sistema | El sistema impedirá crear una entrega si no hay suficiente inventario del producto a entregar | Imprescindible | Implementado |
-| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible | Parcial |
+| **RF-33** | Dashboard | Visualizar dashboard | Administrador | El sistema mostrará información y estadísticas elegidas por el Administrador entre varias opciones disponibles. | Imprescindible | Implementado |
 | **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible | Implementado |
 | **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
 | **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |

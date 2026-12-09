@@ -72,8 +72,9 @@ Servidor virtual en AWS EC2 con openSUSE Leap, Nginx, PHP-FPM 8.4 y MariaDB. Se 
 2. Clonar el repositorio y entrar a la carpeta `codigo/SIGIP`.
 3. Instalar dependencias:
    ```bash
-   composer install --no-dev --optimize-autoloader
+   composer install --optimize-autoloader
    ```
+   Se instalan también las dependencias de desarrollo porque los seeders usan factories (Faker).
    Los estilos se compilan con `npm run build` en la computadora de desarrollo y la carpeta `public/build` se copia al servidor con `scp`, porque la instancia tiene poca memoria.
 4. Crear la base de datos y el usuario en MariaDB.
 5. Copiar `.env.example` a `.env` y llenar las variables de la sección 3.1.
@@ -90,8 +91,9 @@ Servidor virtual en AWS EC2 con openSUSE Leap, Nginx, PHP-FPM 8.4 y MariaDB. Se 
    php artisan route:cache
    php artisan view:cache
    ```
-9. Configurar Nginx con la raíz en `codigo/SIGIP/public` y activar HTTPS.
-10. Verificar con `APP_ENV=production` y `APP_DEBUG=false`.
+9. Configurar SELinux en modo permisivo: `sudo setenforce 0` y `SELINUX=permissive` en `/etc/selinux/config`, porque el modo estricto bloquea a Nginx y PHP-FPM sin etiquetas adicionales.
+10. Configurar Nginx con la raíz en `codigo/SIGIP/public` y activar HTTPS.
+11. Verificar con `APP_ENV=production` y `APP_DEBUG=false`.
 
 ### 3.4 Worker de colas y scheduler en ejecución
 
