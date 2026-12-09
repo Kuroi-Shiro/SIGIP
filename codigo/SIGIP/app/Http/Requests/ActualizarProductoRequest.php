@@ -74,14 +74,8 @@ class ActualizarProductoRequest extends FormRequest
             'imagen' => [
                 'nullable',
                 'image',
-                'mimes:jpeg,png,jpg,webp',
+                'mimes:jpeg,png,jpg',
                 'max:2048',
-            ],
-
-            'imagen_url' => [
-                'nullable',
-                'url:http,https',
-                'max:255',
             ],
         ];
     }
@@ -120,10 +114,8 @@ class ActualizarProductoRequest extends FormRequest
             'stock_minimo.min' => 'El stock mínimo no puede ser negativo.',
 
             'imagen.image' => 'El archivo debe ser una imagen.',
-            'imagen.mimes' => 'La imagen debe ser JPG, JPEG, PNG o WebP.',
+            'imagen.mimes' => 'La imagen debe ser JPG, JPEG o PNG.',
             'imagen.max' => 'La imagen no puede superar los 2 MB.',
-            'imagen_url.url' => 'El enlace debe ser una URL válida que empiece con http:// o https://.',
-            'imagen_url.max' => 'El enlace no puede exceder los 255 caracteres.',
         ];
     }
 }

@@ -59,35 +59,14 @@ class ProductoImagenTest extends TestCase
         Storage::disk('public')->assertExists($producto->imagen);
     }
 
-    public function test_puede_crear_producto_con_url_externa(): void
-    {
-        $this->actingAs($this->administrador())
-            ->post(route('productos.store'), $this->datos([
-                'imagen_url' => 'https://i.imgur.com/abc123.jpg',
-            ]))
-            ->assertRedirect(route('productos.index'));
-
-        $this->assertSame(
-            'https://i.imgur.com/abc123.jpg',
-            Producto::where('codigo', 'IMG-001')->firstOrFail()->imagen
-        );
-    }
-
-    public function test_requiere_archivo_o_url(): void
+    public function test_requiere_imagen(): void
     {
         $this->actingAs($this->administrador())
             ->post(route('productos.store'), $this->datos())
-            ->assertSessionHasErrors(['imagen', 'imagen_url']);
+            ->assertSessionHasErrors('imagen');
     }
 
-    public function test_rechaza_url_invalida(): void
-    {
-        $this->actingAs($this->administrador())
-            ->post(route('productos.store'), $this->datos(['imagen_url' => 'javascript:alert(1)']))
-            ->assertSessionHasErrors('imagen_url');
-    }
-
-    public function test_al_editar_con_url_se_elimina_el_archivo_anterior(): void
+    public function test_al_editar_con_archivo_se_elimina_el_archivo_anterior(): void
     {
         Storage::fake('public');
         $admin = $this->administrador();
@@ -107,10 +86,30 @@ class ProductoImagenTest extends TestCase
             'precio' => $producto->precio,
             'stock_actual' => $producto->stock_actual,
             'stock_minimo' => $producto->stock_minimo,
-            'imagen_url' => 'https://i.imgur.com/nueva.png',
+            'imagen' => UploadedFile::fake()->image('nueva.png'),
         ])->assertRedirect(route('productos.index'));
 
-        $this->assertSame('https://i.imgur.com/nueva.png', $producto->fresh()->imagen);
         Storage::disk('public')->assertMissing($rutaAnterior);
+        Storage::disk('public')->assertExists($producto->fresh()->imagen);
+    }
+
+    public function test_al_eliminar_producto_se_elimina_el_archivo(): void
+    {
+        Storage::fake('public');
+        $admin = $this->administrador();
+
+        $this->actingAs($admin)->post(route('productos.store'), $this->datos([
+            'imagen' => UploadedFile::fake()->image('sofa.jpg'),
+        ]));
+
+        $producto = Producto::where('codigo', 'IMG-001')->firstOrFail();
+        $ruta = $producto->imagen;
+
+        $this->actingAs($admin)
+            ->delete(route('productos.destroy', $producto))
+            ->assertRedirect(route('productos.index'));
+
+        $this->assertDatabaseMissing('productos', ['id' => $producto->id]);
+        Storage::disk('public')->assertMissing($ruta);
     }
 }

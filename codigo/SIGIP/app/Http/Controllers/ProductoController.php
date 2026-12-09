@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
-
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Concerns\FiltraListados;
 use Illuminate\Http\Request;
@@ -72,8 +72,7 @@ class ProductoController extends Controller
     {
         $datos = $request->validated();
 
-        $datos['imagen'] = $this->resolverImagen($request);
-        unset($datos['imagen_url']);
+        $datos['imagen'] = $request->file('imagen')->store('productos', 'public');
 
         $datos['activo'] = true;
 
@@ -104,16 +103,12 @@ class ProductoController extends Controller
     {
         $datos = $request->validated();
 
-        unset($datos['imagen_url']);
-
-        $nueva = $this->resolverImagen($request);
-
-        if ($nueva !== null) {
-            if ($producto->imagenEsLocal()) {
+        if ($request->hasFile('imagen')) {
+            if ($producto->imagen) {
                 Storage::disk('public')->delete($producto->imagen);
             }
 
-            $datos['imagen'] = $nueva;
+            $datos['imagen'] = $request->file('imagen')->store('productos', 'public');
         } else {
             unset($datos['imagen']);
         }
@@ -134,11 +129,19 @@ class ProductoController extends Controller
                 ->with('error', 'No se puede eliminar un producto con movimientos o entregas. Archívalo en su lugar.');
         }
 
-        if ($producto->imagenEsLocal()) {
-            Storage::disk('public')->delete($producto->imagen);
+        $rutaImagen = $producto->imagen;
+
+        try {
+            $producto->delete();
+        } catch (QueryException $e) {
+            return redirect()
+                ->route('productos.index')
+                ->with('error', 'No es posible eliminar el producto porque tiene registros relacionados.');
         }
 
-        $producto->delete();
+        if ($rutaImagen) {
+            Storage::disk('public')->delete($rutaImagen);
+        }
 
         return redirect()
             ->route('productos.index')
@@ -177,20 +180,5 @@ class ProductoController extends Controller
         return redirect()
             ->route('productos.index')
             ->with('exito', 'Producto restaurado.');
-    }
-
-    /**
-     * Devuelve el valor a guardar en `imagen`: ruta del archivo subido (tiene prioridad),
-     * la URL externa, o null si no se envió ninguna.
-     */
-    private function resolverImagen(Request $request): ?string
-    {
-        if ($request->hasFile('imagen')) {
-            return $request->file('imagen')->store('productos', 'public');
-        }
-
-        $url = trim((string) $request->input('imagen_url'));
-
-        return $url !== '' ? $url : null;
     }
 }

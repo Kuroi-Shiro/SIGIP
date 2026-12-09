@@ -27,7 +27,7 @@ class ProductoFactory extends Factory
             'codigo' => strtoupper(fake()->unique()->bothify('PROD-#####')),
             'nombre' => ucfirst(fake()->unique()->words(3, true)),
             'descripcion' => fake()->optional()->paragraph(),
-            'imagen' => fake()->optional()->imageUrl(640, 480, 'products', true),
+            'imagen' => null,
             'precio' => fake()->randomFloat(2, 100, 25000),
             'stock_actual' => fake()->numberBetween(0, 100),
             'stock_minimo' => fake()->numberBetween(0, 20),
