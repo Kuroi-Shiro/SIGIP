@@ -39,7 +39,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 ## 3. Tipos de usuario (roles)
 
 - **Administrador:** gestiona usuarios y roles, el catálogo de productos, los proveedores, revisa el historial completo de movimientos, ve el dashboard y genera los reportes del sistema.
-- **Empleado:** consulta el catálogo, registra entradas y salidas, registra entregas y su estado. No tiene acceso a la gestión de usuarios ni a los reportes.
+- **Empleado:** consulta el catálogo, registra entradas y salidas, registra entregas y su estado. No tiene acceso a la gestión de usuarios y solo puede generar reportes de sus propias entregas.
 
 ## 4. Servicios web
 
@@ -57,12 +57,12 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | --- | --- | --- | --- | --- | --- | --- |
 | **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | Implementado |
 | **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible | Implementado |
-| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible | Implementado |
+| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios mientras sea posible. | Imprescindible | Implementado |
 | **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible | Implementado |
 | **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible | Implementado |
 | **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible | Implementado |
 | **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible | Implementado |
-| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible | Implementado |
+| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información mientras sea posible. | Imprescindible | Implementado |
 | **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible | Implementado |
 | **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
 | **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible | Implementado |
@@ -91,7 +91,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible | Implementado |
 | **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
 | **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |
-| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y actualizar automáticamente el sistema con los cambios | Imprescindible | Implementado |
+| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría mientras sea posible | Imprescindible | Implementado |
 | **RF-38** | Categorías | Consultar categoría | Administrador | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
 | **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en formato PDF descargable | Imprescindible | Implementado |
 | **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en formato PDF descargable | Imprescindible | Implementado |
@@ -112,6 +112,8 @@ Cambiamos la generacion automática de reportes por otro proceso automático gra
 | La clave primaria de `usuarios` se llama `usuario_id`. | Se mantuvo el nombre definido en las migraciones. | RF-01 a RF-06 |
 | Solo el Administrador puede modificar y cancelar movimientos | Se protege el inventario de cambios erroneos hechos por empleados | RF-22, RF-23, RF-24, RF-25 |
 | Solo el Administrador consulta categorías | Los empleados solo usan la categoría al ver productos | RF-38 |
+| Se guarda por usuario qué estadísticas del dashboard quiere ver. | Permite que cada Administrador elija sus estadísticas. Se agregó la columna `dashboard_estadisticas` en `usuarios`. | RF-33 |
+| Se cambiaron los RF para agregar "mientras sea posible" a las acciones de eliminar | El sistema restringe eliminar usuarios, productos y categorías bajo ciertas condiciones | RF-08, RF-03, RF-37 |
 
 ## Criterios de Aceptación
 
@@ -474,6 +476,7 @@ erDiagram
         varchar rol
         boolean activo "default true"
         varchar remember_token "nullable"
+        json dashboard_estadisticas
         timestamp created_at
         timestamp updated_at
     }
@@ -721,21 +724,17 @@ Para comprobar la protección desde Postman, enviar primero `GET /api/entregas/1
 
 ### 8.5 Documentación interactiva y OpenAPI
 
-- Documentación interactiva generada por **Scramble**: `http://127.0.0.1:8000/docs/api` en desarrollo; en producción, agregar `/docs/api` al dominio publicado.
+- - Documentación interactiva generada por **Scramble**: `http://127.0.0.1:8000/docs/api` en desarrollo y `https://sigip.duckdns.org/docs/api` en producción.
 - Especificación JSON de Scramble: `/docs/api.json`.
 - Archivo exportado y versionado en el repositorio: `codigo/docs/api/openapi.json`.
 - El documento OpenAPI incluye el esquema HTTP `bearer` y distingue rutas públicas y rutas protegidas.
-- **Acceso actual:** las páginas de documentación son públicas por configuración de Scramble; eso **no elimina** la protección Sanctum de las rutas privadas. Si se decide limitar la documentación a administradores, es necesario actualizar la configuración y volver a verificarla.
+- - **Acceso actual:** la documentación interactiva solo se puede abrir iniciando sesión como Administrador (Gate `viewApiDocs`). Las rutas privadas de la API siguen protegidas con Sanctum.
 
 Para regenerar el archivo exportado, ejecutar **desde `codigo/SIGIP`**:
 
 ```bash
 php artisan scramble:export --path=../docs/api/openapi.json
-php artisan route:cache
-php artisan route:clear
 ```
-
-Antes de la entrega final en HTTPS, configurar `APP_URL` con el dominio real y volver a exportar OpenAPI para que el campo `servers` no quede apuntando a `http://localhost:8000/api`.
 
 ## 9. Procesos automáticos y correo
 
@@ -784,7 +783,7 @@ Comandos de verificación, ejecutados desde `codigo/SIGIP`:
 php artisan migrate:fresh --seed
 php artisan test
 php artisan test tests/Feature/Api
-php artisan test tests/Feature/AlertaStockBajoTest.php
+php artisan test tests/Feature/AlertaStockBajoDesdeMovimientoTest.php
 php artisan test tests/Feature/AlertaEntregasPendientesTest.php
 php artisan test tests/Feature/AutorizacionPropiedadTest.php
 php artisan test tests/Feature/EncabezadosSeguridadTest.php
@@ -797,11 +796,12 @@ php artisan route:clear
 
 Las pruebas incluyen acceso `401` sin token, consulta autorizada `200`, acceso ajeno `403`, recurso inexistente `404`, errores de validación `422`, alertas automáticas, encabezados de seguridad y reversión de transacciones ante errores de base de datos.
 
-## 11. Consideraciones para publicación
+## 11. Publicación
 
-- Configurar un dominio con **HTTPS**, `APP_ENV=production`, `APP_DEBUG=false` y una `APP_KEY` segura. No publicar el archivo `.env` ni credenciales de demostración.
-- Ajustar correo, colas, cron, permisos de almacenamiento y supervisión del worker antes de probar los procesos automáticos en el servidor publicado.
-- Generar los recursos frontend con Vite y preparar las cachés de Laravel conforme al entorno de producción.
-- Regenerar `codigo/docs/api/openapi.json` con el dominio definitivo antes de la entrega.
-- Verificar la URL real de `/docs/api`, los códigos HTTP y la autenticación Sanctum mediante Postman o un cliente equivalente.
-- Publicar la URL HTTPS y la versión/tag final en los entregables cuando estén realmente disponibles; no sustituirlos por enlaces supuestos.
+- Plataforma: servidor virtual AWS EC2 con openSUSE Leap, Nginx, PHP-FPM 8.4 y MariaDB, con HTTPS mediante DuckDNS y Certbot.
+- URL pública: https://sigip.duckdns.org
+- El archivo `.env` no se sube al repositorio; el servidor usa `APP_ENV=production` y `APP_DEBUG=false`.
+- El worker de colas y el scheduler se ejecutan en el servidor con systemd y cron.
+- Los estilos se compilan con Vite (`npm run build`) y las cachés de configuración, rutas y vistas están activas.
+- El procedimiento completo está en `docs/manual_tecnico.md`.
+- Versión final: etiqueta `v1.0-final`.

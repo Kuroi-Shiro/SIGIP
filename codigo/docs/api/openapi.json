@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8000/api"
+            "url": "https://sigip.duckdns.org/api"
         }
     ],
     "security": [

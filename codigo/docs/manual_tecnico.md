@@ -64,36 +64,45 @@ flowchart LR
 
 ### 3.2 Plataforma elegida
 
-Servidor virtual en AWS EC2 con openSUSE Leap, Nginx, PHP-FPM 8.4 y MariaDB. Se eligió porque repite lo visto en la práctica de despliegue, permite mantener el worker de colas y el scheduler en ejecución, guarda los archivos subidos en disco y las cuentas nuevas reciben créditos. El HTTPS se hace con un subdominio de DuckDNS y certbot, con IP elástica y solo los puertos 80 y 443 abiertos (el 22 solo para nuestra IP).
+Servidor virtual en AWS usando EC2 con instancia t3.small de 2 GB de memoria y 20 GB de almacenamiento, con openSUSE Leap 16.1, Nginx, PHP-FPM 8.4^ y MariaDB. Se eligió porque repite lo visto en la práctica de despliegue, permite mantener el worker de colas y el scheduler en ejecución, guarda los archivos subidos en disco y las cuentas nuevas reciben créditos. El HTTPS se hace con un subdominio de DuckDNS y certbot, con IP elástica y solo los puertos 80 y 443 abiertos (el 22 solo para nuestra IP). El servidor necesita SELinux en modo permisivo. 
+
+sigip.duckdns.org
 
 ### 3.3 Procedimiento de despliegue
 
-1. Instalar PHP 8.4 con las extensiones de Laravel, Composer, Node.js y npm, Nginx y MariaDB.
-2. Clonar el repositorio y entrar a la carpeta `codigo/SIGIP`.
-3. Instalar dependencias:
+1. Instalar PHP 8.4 con las extensiones de Laravel, Composer, Nginx y MariaDB. Node.js no se instala en el servidor.
+2. Configurar SELinux en modo permisivo: `sudo setenforce 0` y `SELINUX=permissive` en `/etc/selinux/config`.
+3. Crear la base de datos y el usuario en MariaDB.
+4. Clonar el repositorio en `/srv/www/sigip` y entrar a `codigo/SIGIP`.
+5. Instalar dependencias:
    ```bash
-   composer install --optimize-autoloader
+   composer install --optimize-autoloader --no-scripts
+   sudo -u wwwrun php artisan package:discover --ansi
    ```
    Se instalan también las dependencias de desarrollo porque los seeders usan factories (Faker).
-   Los estilos se compilan con `npm run build` en la computadora de desarrollo y la carpeta `public/build` se copia al servidor con `scp`, porque la instancia tiene poca memoria.
-4. Crear la base de datos y el usuario en MariaDB.
-5. Copiar `.env.example` a `.env` y llenar las variables de la sección 3.1.
-6. Generar la clave y preparar la base:
+6. Compilar los estilos en la computadora de desarrollo (`npm run build`) y copiar `public/build` al servidor con `scp`.
+7. Copiar `.env.example` a `.env` y llenar las variables de la sección 3.1.
+8. Asignar permisos: el proyecto pertenece a `ec2-user`, y `storage` y `bootstrap/cache` pertenecen a `wwwrun`:
+   ```bash
+   sudo chown -R ec2-user:www /srv/www/sigip
+   sudo chown -R wwwrun:www storage bootstrap/cache
+   sudo chmod -R 775 storage bootstrap/cache
+   ```
+9. Generar la clave y preparar la base:
    ```bash
    php artisan key:generate
-   php artisan migrate --seed --force
    php artisan storage:link
+   sudo -u wwwrun php artisan migrate --seed --force
    ```
-7. Dar permisos de escritura al usuario del servidor web sobre `storage` y `bootstrap/cache`.
-8. Optimizar:
-   ```bash
-   php artisan config:cache
-   php artisan route:cache
-   php artisan view:cache
-   ```
-9. Configurar SELinux en modo permisivo: `sudo setenforce 0` y `SELINUX=permissive` en `/etc/selinux/config`, porque el modo estricto bloquea a Nginx y PHP-FPM sin etiquetas adicionales.
-10. Configurar Nginx con la raíz en `codigo/SIGIP/public` y activar HTTPS.
-11. Verificar con `APP_ENV=production` y `APP_DEBUG=false`.
+10. Configurar PHP-FPM (usuario `wwwrun`, socket `/run/php-fpm/php-fpm.sock`) y Nginx con la raíz en `codigo/SIGIP/public`.
+11. Activar HTTPS con Certbot (`sudo certbot --nginx -d sigip.duckdns.org`).
+12. Optimizar:
+    ```bash
+    sudo -u wwwrun php artisan config:cache
+    sudo -u wwwrun php artisan route:cache
+    sudo -u wwwrun php artisan view:cache
+    ```
+13. Verificar con `APP_ENV=production` y `APP_DEBUG=false`.
 
 ### 3.4 Worker de colas y scheduler en ejecución
 
@@ -106,7 +115,7 @@ After=network.target mariadb.service
 [Service]
 User=wwwrun
 Restart=always
-WorkingDirectory=/ruta/al/proyecto/codigo/SIGIP
+WorkingDirectory=/srv/www/sigip/codigo/SIGIP
 ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3
 
 [Install]
@@ -115,11 +124,39 @@ WantedBy=multi-user.target
 ```bash
 sudo systemctl enable --now sigip-worker
 ```
-Después de cada despliegue: `php artisan queue:restart`.
+Después de cada despliegue: `sudo systemctl restart sigip-worker`.
 
 **Scheduler (cron)**, con `crontab -u wwwrun -e`:
 ```cron
-* * * * * cd /ruta/al/proyecto/codigo/SIGIP && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /srv/www/sigip/codigo/SIGIP && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Nota: si el usuario de systemd o cron cambia, ajustar `User=` y la tabla de permisos de `storage`.
+Nota: El worker y el scheduler corren con el usuario `wwwrun`, el mismo que usa PHP-FPM, para evitar conflictos de permisos en `storage`
+
+### 3.5 Actualizar el servidor
+
+Con el servidor ya publicado, los cambios se hacen en el repositorio y se aplican con:
+
+```bash
+cd /srv/www/sigip/codigo/SIGIP
+git pull
+composer install --optimize-autoloader --no-scripts
+sudo -u wwwrun php artisan package:discover --ansi
+sudo -u wwwrun php artisan migrate --force
+sudo -u wwwrun php artisan config:cache
+sudo -u wwwrun php artisan route:cache
+sudo -u wwwrun php artisan view:cache
+sudo systemctl restart sigip-worker
+```
+
+| Qué cambió | Qué hacer |
+| --- | --- |
+| Código, vistas o rutas | Los comandos anteriores |
+| CSS o JavaScript | `npm run build` en la computadora de desarrollo y copiar `public/build` con `scp` |
+| `.env` | Editarlo, correr `config:cache` y reiniciar el worker |
+| Nginx | `sudo nginx -t` y `sudo systemctl reload nginx` |
+| PHP-FPM | `sudo systemctl restart php-fpm` |
+| Servicio del worker | `sudo systemctl daemon-reload` y reiniciarlo |
+| API | Exportar `openapi.json` en la computadora de desarrollo y subirlo a Git |
+
+No se debe usar `migrate:fresh` en el servidor con datos reales.
