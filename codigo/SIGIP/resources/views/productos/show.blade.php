@@ -17,20 +17,26 @@
             @if(auth()->user()->rol === 'Administrador')
 <a href="{{ route('productos.edit', $producto) }}"
                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-sidebar hover:bg-primary transition-colors">Editar</a>
-            
+
+            @if($producto->movimientos_count === 0 && $producto->entregas_count === 0)
             <form action="{{ route('productos.destroy', $producto) }}" method="POST"
-                  onsubmit="return confirm('¿Eliminar este producto permanentemente?');">
+                  onsubmit="return confirm('¿Eliminar este producto permanentemente? Se eliminarán sus existencias registradas y sus asociaciones con proveedores. Esta acción no se puede deshacer.');">
                 @csrf
                 @method('DELETE')
                 <button type="submit"
                         class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-danger hover:text-danger transition-colors">Eliminar</button>
             </form>
+            @endif
         @endif
 </div>
     </div>
 
+    @if(auth()->user()->rol === 'Administrador' && ($producto->movimientos_count > 0 || $producto->entregas_count > 0))
+        <p class="text-sm text-muted">Este producto tiene movimientos o entregas asociados. Archívalo desde el listado para conservar el historial.</p>
+    @endif
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        
+
         {{-- Tarjeta de Información General --}}
         <div class="lg:col-span-2 bg-white border border-line rounded-xl p-5">
             <h3 class="font-semibold text-sm mb-4 pb-3 border-b border-line">Información del Producto</h3>

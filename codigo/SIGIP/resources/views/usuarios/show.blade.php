@@ -8,7 +8,8 @@
         'Administrador' => 'bg-primary/15 text-primary',
         'Empleado'      => 'bg-info/10 text-info',
     ];
-    $esPropio = auth()->id() === $usuario->usuario_id;
+    $esPropio = auth()->user()->is($usuario);
+    $tieneHistorial = $usuario->movimientos_count > 0 || $usuario->entregas_count > 0;
 @endphp
 <div class="flex flex-col gap-6">
 
@@ -41,8 +42,24 @@
                             class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-success hover:text-success transition-colors">Restaurar</button>
                 </form>
             @endif
+
+            @if(!$esPropio && !$tieneHistorial)
+                <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST"
+                      onsubmit="return confirm('¿Eliminar este usuario permanentemente? Se revocará su acceso y esta acción no se puede deshacer.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="px-4 py-2 rounded-lg text-sm font-medium border border-line text-muted hover:border-danger hover:text-danger transition-colors">Eliminar</button>
+                </form>
+            @endif
         </div>
     </div>
+
+    @if($esPropio)
+        <p class="text-sm text-muted">No puedes eliminar ni archivar tu propia cuenta.</p>
+    @elseif($tieneHistorial)
+        <p class="text-sm text-muted">Este usuario tiene movimientos o entregas asociados. Puedes archivarlo en lugar de eliminarlo para conservar el historial.</p>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 

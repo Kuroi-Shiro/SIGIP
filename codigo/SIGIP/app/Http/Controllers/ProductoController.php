@@ -86,6 +86,7 @@ class ProductoController extends Controller
     public function show(Producto $producto): View
     {
         $producto->load(['categoria', 'proveedores']);
+        $producto->loadCount(['movimientos', 'entregas']);
 
         return view('productos.show', compact('producto'));
     }
@@ -129,7 +130,7 @@ class ProductoController extends Controller
                 ->with('error', 'No se puede eliminar un producto con movimientos o entregas. Archívalo en su lugar.');
         }
 
-        $rutaImagen = $producto->imagen;
+        $rutaImagen = $producto->imagenEsLocal() ? $producto->imagen : null;
 
         try {
             $producto->delete();
@@ -140,7 +141,19 @@ class ProductoController extends Controller
         }
 
         if ($rutaImagen) {
-            Storage::disk('public')->delete($rutaImagen);
+            try {
+                if (! Storage::disk('public')->delete($rutaImagen)) {
+                    return redirect()
+                        ->route('productos.index')
+                        ->with('advertencia', 'Producto eliminado, pero no fue posible eliminar su imagen del almacenamiento.');
+                }
+            } catch (\League\Flysystem\FilesystemException $exception) {
+                report($exception);
+
+                return redirect()
+                    ->route('productos.index')
+                    ->with('advertencia', 'Producto eliminado, pero no fue posible eliminar su imagen del almacenamiento.');
+            }
         }
 
         return redirect()

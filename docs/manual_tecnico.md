@@ -30,10 +30,10 @@ flowchart LR
 | --- | :---: | :---: |
 | Iniciar sesión (correo verificado y cuenta activa) | ✔ | ✔ |
 | Dashboard | ✔ (estadísticas) | ✔ (vista de inicio del empleado) |
-| Usuarios: crear, editar, archivar, eliminar, consultar | ✔ | ✘ (403) |
+| Usuarios: crear, editar, archivar, eliminar, consultar | ✔ (con restricciones de la sección 2.1) | ✘ (403) |
 | Categorías: crear, editar, archivar, eliminar, consultar | ✔ | ✘ (403) |
-| Proveedores: crear, editar, archivar, eliminar, consultar | ✔ | ✘ (403) |
-| Productos: crear, editar, archivar, eliminar | ✔ | ✘ (403) |
+| Proveedores: crear, editar, archivar, eliminar, consultar | ✔ (con restricciones de la sección 2.1) | ✘ (403) |
+| Productos: crear, editar, archivar, eliminar | ✔ (con restricciones de la sección 2.1) | ✘ (403) |
 | Productos: consultar y filtrar | ✔ | ✔ |
 | Catálogo: ver | ✔ (todos) | ✔ (solo visibles) |
 | Catálogo: elegir productos visibles y descargar PDF | ✔ | ✘ (403) |
@@ -44,6 +44,36 @@ flowchart LR
 | Reporte de entregas (PDF) | ✔ (todas) | ✔ (solo las propias) |
 | API: catálogo público | ✔ | ✔ (sin token) |
 | API: consultar entrega con token | ✔ | ✔ |
+
+### 2.1 Eliminación segura de registros (RF-03, RF-08 y RF-16)
+
+El Administrador puede eliminar definitivamente registros desde la pantalla de detalle de cada módulo, previa confirmación. Los Empleados no tienen permiso para ejecutar estas acciones (HTTP 403). Se conserva la opción de archivar y restaurar como alternativa a la eliminación definitiva.
+
+| Módulo | Condiciones de eliminación | Efectos sobre los datos |
+| --- | --- | --- |
+| Usuarios (RF-03) | No puede eliminarse la cuenta propia ni un usuario con movimientos o entregas asociados. | Se elimina la cuenta junto con sus tokens personales, sesiones registradas, solicitudes de restablecimiento de contraseña y passkeys. |
+| Productos (RF-08) | No puede eliminarse un producto con movimientos o entregas asociados, independientemente del estado de dichos registros. Si tiene existencias pero no historial, la confirmación advierte de su pérdida. | Se elimina el producto y sus asociaciones con proveedores, sin eliminar a los proveedores. Se intenta eliminar su imagen si está almacenada localmente. |
+| Proveedores (RF-16) | Puede eliminarse incluso si tiene productos asociados. | Se eliminan el proveedor y sus asociaciones con productos, conservando los productos y sus existencias. |
+
+**Protección de datos y seguridad:**
+
+- Las rutas de eliminación están protegidas por los middleware de autenticación, verificación de correo y rol de Administrador. Los formularios usan el método `DELETE` y protección CSRF.
+- Los controladores comprueban las restricciones de eliminación de usuarios y productos; las claves foráneas protegen el historial de movimientos y entregas. Los botones de eliminación de estos módulos se ocultan cuando el registro no es elegible.
+- El Administrador tampoco puede archivar su propia cuenta. La restricción se aplica en la interfaz y en el controlador.
+- La eliminación de usuarios y proveedores se realiza mediante transacciones de base de datos; ante una excepción de base de datos, se revierten los cambios y se informa al usuario sin mostrar detalles internos de SQL.
+- En productos, primero se elimina el registro de la base de datos y después su imagen local. Si la limpieza del archivo falla, se devuelve una advertencia; las imágenes externas no se intentan eliminar del disco.
+- Si existe historial asociado, se debe archivar el registro en lugar de eliminarlo.
+
+**Archivos principales:** `app/Http/Controllers/UsuarioController.php`, `app/Http/Controllers/ProductoController.php`, `app/Http/Controllers/ProveedorController.php` y las vistas de detalle `resources/views/usuarios/show.blade.php`, `resources/views/productos/show.blade.php` y `resources/views/proveedores/show.blade.php`.
+
+**Verificación:** desde `codigo/SIGIP`, ejecutar:
+
+```bash
+php artisan test --filter=EliminacionSeguraTest
+php artisan test
+```
+
+La primera ejecución obtuvo 25 pruebas exitosas y 130 aserciones (incluye 9 pruebas existentes de categorías y 16 nuevas de usuarios, productos y proveedores). La suite completa obtuvo 152 pruebas exitosas y 576 aserciones. También se realizaron comprobaciones manuales en el entorno local: eliminación de registros elegibles, ocultamiento de botones para cuentas propias y registros con historial, y conservación de productos al eliminar su proveedor.
 
 ## 3. Entorno y despliegue
 

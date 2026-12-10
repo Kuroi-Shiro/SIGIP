@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Usuario;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\Concerns\FiltraListados;
 use Illuminate\Http\Request;
@@ -73,13 +75,13 @@ class UsuarioController extends Controller
 
         return view('usuarios.show', compact('usuario'));
     }
-    
+
     public function edit(Usuario $usuario): View
     {
         return view('usuarios.edit', compact('usuario'));
     }
 
-    public function update( ActualizarUsuarioRequest $request, Usuario $usuario): RedirectResponse 
+    public function update( ActualizarUsuarioRequest $request, Usuario $usuario): RedirectResponse
     {
         $datos = $request->validated();
 
@@ -113,13 +115,35 @@ class UsuarioController extends Controller
 
     public function destroy(Usuario $usuario): RedirectResponse
     {
+        if (auth()->user()->is($usuario)) {
+            return redirect()
+                ->route('usuarios.index')
+                ->with('error', 'No puedes eliminar tu propia cuenta.');
+        }
+
         if ($usuario->movimientos()->exists() || $usuario->entregas()->exists()) {
             return redirect()
                 ->route('usuarios.index')
                 ->with('error', 'No se puede eliminar un usuario con movimientos o entregas. Archívalo en su lugar.');
         }
 
-        $usuario->delete();
+        try {
+            DB::transaction(function () use ($usuario) {
+                // Estas tablas no tienen una clave foránea hacia usuarios.
+                $usuario->tokens()->delete();
+                DB::table('sessions')->where('user_id', $usuario->getKey())->delete();
+                DB::table('password_reset_tokens')->where('email', $usuario->email)->delete();
+
+                // Las passkeys se eliminan por la clave foránea con cascada.
+                $usuario->delete();
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('usuarios.index')
+                ->with('error', 'No fue posible eliminar el usuario. Comprueba que no existan restricciones que impidan eliminarlo.');
+        }
 
         return redirect()
             ->route('usuarios.index')
@@ -128,6 +152,12 @@ class UsuarioController extends Controller
 
     public function archivar(Usuario $usuario): RedirectResponse
     {
+        if (auth()->user()->is($usuario)) {
+            return redirect()
+                ->route('usuarios.index')
+                ->with('error', 'No puedes archivar tu propia cuenta.');
+        }
+
         if (!$usuario->activo) {
             return redirect()
                 ->route('usuarios.index')

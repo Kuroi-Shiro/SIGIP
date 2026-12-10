@@ -57,12 +57,12 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | --- | --- | --- | --- | --- | --- | --- |
 | **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | Implementado |
 | **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible | Implementado |
-| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible | Descartado |
+| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar otros usuarios sin movimientos ni entregas asociados, revocando su acceso al sistema. | Imprescindible | Implementado |
 | **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible | Implementado |
 | **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible | Implementado |
 | **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible | Implementado |
 | **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible | Implementado |
-| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible | Descartado |
+| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos sin movimientos ni entregas asociados, conservando los proveedores y el historial del inventario. | Imprescindible | Implementado |
 | **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible | Implementado |
 | **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
 | **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible | Implementado |
@@ -70,7 +70,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible | Implementado |
 | **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible | Implementado |
 | **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible | Implementado |
-| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible | Descartado |
+| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y sus asociaciones con productos, sin eliminar los productos ni modificar sus existencias. | Imprescindible | Implementado |
 | **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible | Implementado |
 | **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
 | **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible | Implementado |
@@ -113,7 +113,7 @@ Cambiamos la generacion automática de reportes por otro proceso automático gra
 | Solo el Administrador puede modificar y cancelar movimientos | Se protege el inventario de cambios erroneos hechos por empleados | RF-22, RF-23, RF-24, RF-25 |
 | Solo el Administrador consulta categorías | Los empleados solo usan la categoría al ver productos | RF-38 |
 | Se guarda por usuario qué estadísticas del dashboard quiere ver. | Permite que cada Administrador elija sus estadísticas. Se agregó la columna `dashboard_estadisticas` en `usuarios`. | RF-33 |
-| Se descartó la eliminación de usuarios, productos y proveedores | Por la naturaleza de la empresa se optó por evitar la eliminación de los usuarios, productos y proveedores, dejando solo como opción el archivarlos | RF-08, RF-03, RF-16 |
+| Se recuperó la eliminación de usuarios, productos y proveedores con restricciones de seguridad. | Inicialmente se había descartado para conservar la información del negocio. Ahora se permite eliminar registros elegibles, con confirmación y restricciones que protegen el historial, la cuenta propia del Administrador y los productos asociados. Se conserva el archivado como alternativa. | RF-03, RF-05, RF-08, RF-16 |
 
 ## Criterios de Aceptación
 
@@ -138,10 +138,13 @@ Dado que el Administrador ingresó nombre, correo, contraseña y rol válidos, c
 #### RF-03 – Eliminar usuario
 
 **Escenario A: Flujo de Éxito**
-Dado que el Administrador seleccionó un usuario existente, cuando confirme su eliminación, entonces el sistema eliminará al usuario, ya no podrá acceder al sistema y se mostrará un mensaje de confirmación.
+Dado que el Administrador seleccionó otro usuario existente sin movimientos ni entregas asociados, cuando confirme su eliminación, entonces el sistema eliminará definitivamente al usuario, revocará sus tokens de acceso, eliminará sus sesiones y solicitudes de recuperación de contraseña almacenadas en la base de datos y mostrará un mensaje de confirmación. El usuario eliminado ya no podrá acceder con esa cuenta.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que un Empleado intenta eliminar un usuario, cuando realice la acción, entonces el sistema no la permitirá y mostrará el mensaje: «No cuenta con permisos para realizar esta acción».
+- Dado que un Empleado intenta eliminar un usuario, cuando realice la acción, entonces el sistema no la permitirá y mostrará el mensaje: «No cuenta con permisos para realizar esta acción».
+- Dado que el Administrador intenta eliminar su propia cuenta, entonces el sistema rechazará la acción.
+- Dado que el usuario tiene movimientos o entregas asociados, sin importar su estado, entonces el sistema impedirá su eliminación y recomendará archivarlo para conservar el historial.
+- Dado que ocurre un error de base de datos durante la eliminación, entonces el sistema conservará al usuario y sus registros de acceso mediante la reversión de la transacción y mostrará un mensaje de error.
 
 #### RF-04 – Modificar usuario
 
@@ -154,10 +157,11 @@ Dado que el correo ingresado ya pertenece a otro usuario, cuando presione el bot
 #### RF-05 – Archivar usuario
 
 **Escenario A: Flujo de Éxito**
-Dado que el Administrador seleccionó un usuario activo, cuando lo archive, entonces el sistema deshabilitará su acceso y lo ocultará de registros y listas.
+Dado que el Administrador seleccionó otro usuario activo, cuando lo archive, entonces el sistema deshabilitará su acceso y lo ocultará de los registros y listas correspondientes, conservando su historial.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que un usuario está archivado, cuando intente iniciar sesión, entonces el sistema no le dará acceso y mostrará el mensaje: «Su cuenta se encuentra deshabilitada».
+- Dado que un usuario está archivado, cuando intente iniciar sesión, entonces el sistema no le dará acceso y mostrará el mensaje: «Su cuenta se encuentra deshabilitada».
+- Dado que el Administrador intenta archivar su propia cuenta, entonces el sistema rechazará la acción.
 
 #### RF-06 – Consultar usuario
 
@@ -179,10 +183,13 @@ Dado que el Administrador ingresó código, nombre, descripción, categoría, pr
 #### RF-08 – Eliminar producto
 
 **Escenario A: Flujo de Éxito**
-Dado que el Administrador seleccionó un producto existente, cuando confirme su eliminación, entonces el sistema eliminará el producto junto con toda su información y mostrará un mensaje de confirmación.
+Dado que el Administrador seleccionó un producto existente sin movimientos ni entregas asociados, cuando confirme su eliminación definitiva, entonces el sistema eliminará el producto, sus existencias registradas y sus asociaciones con proveedores, sin eliminar a dichos proveedores. Si el producto tiene una imagen almacenada localmente, el sistema intentará eliminarla después de eliminar el registro. Se mostrará un mensaje de confirmación.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que un Empleado intenta eliminar un producto, cuando realice la acción, entonces el sistema no la permitirá y mostrará el mensaje: «No cuenta con permisos para realizar esta acción».
+- Dado que un Empleado intenta eliminar un producto, cuando realice la acción, entonces el sistema no la permitirá y mostrará el mensaje: «No cuenta con permisos para realizar esta acción».
+- Dado que el producto tiene movimientos o entregas asociados, sin importar su estado, entonces el sistema impedirá su eliminación, conservará su imagen y recomendará archivarlo.
+- Dado que la base de datos impide eliminar el producto, entonces el sistema mostrará un mensaje de error y no eliminará su imagen.
+- Dado que se eliminó el producto pero no fue posible eliminar su imagen local del almacenamiento, entonces el sistema mostrará una advertencia. Las imágenes externas no se eliminan del disco local.
 
 #### RF-09 – Modificar producto
 
@@ -243,10 +250,11 @@ Dado que falta algún dato obligatorio, cuando presione el botón «Guardar», e
 #### RF-16 – Eliminar proveedor
 
 **Escenario A: Flujo de Éxito**
-Dado que el Administrador seleccionó un proveedor existente, cuando confirme su eliminación, entonces el sistema eliminará al proveedor junto con toda su información y mostrará un mensaje de confirmación.
+Dado que el Administrador seleccionó un proveedor existente, cuando confirme su eliminación definitiva, entonces el sistema eliminará al proveedor y sus asociaciones con productos mediante una transacción, conservará los productos, sus existencias y sus asociaciones con otros proveedores, y mostrará un mensaje de confirmación.
 
 **Escenario B: Flujo de Validación o Excepción**
-Dado que un Empleado intenta eliminar un proveedor, cuando realice la acción, entonces el sistema no la permitirá y mostrará el mensaje: «No cuenta con permisos para realizar esta acción».
+- Dado que un Empleado intenta eliminar un proveedor, cuando realice la acción, entonces el sistema no la permitirá y mostrará el mensaje: «No cuenta con permisos para realizar esta acción».
+- Dado que ocurre un error de base de datos durante la eliminación, entonces el sistema revertirá la transacción, conservará al proveedor y sus asociaciones y mostrará un mensaje de error.
 
 #### RF-17 – Modificar proveedor
 
@@ -787,6 +795,7 @@ php artisan test tests/Feature/AlertaStockBajoDesdeMovimientoTest.php
 php artisan test tests/Feature/AlertaEntregasPendientesTest.php
 php artisan test tests/Feature/AutorizacionPropiedadTest.php
 php artisan test tests/Feature/EncabezadosSeguridadTest.php
+php artisan test --filter=EliminacionSeguraTest
 composer audit
 php artisan route:cache
 php artisan route:clear
@@ -795,6 +804,8 @@ php artisan route:clear
 **Precaución:** `migrate:fresh --seed` borra y reconstruye las tablas de la base configurada; usar solo en una base de desarrollo o pruebas, nunca sobre datos de producción.
 
 Las pruebas incluyen acceso `401` sin token, consulta autorizada `200`, acceso ajeno `403`, recurso inexistente `404`, errores de validación `422`, alertas automáticas, encabezados de seguridad y reversión de transacciones ante errores de base de datos.
+
+La eliminación de usuarios, productos y proveedores se verificó mediante 16 pruebas nuevas y comprobaciones manuales desde la interfaz local. El filtro `EliminacionSeguraTest`, que incluye las pruebas existentes de categorías, obtuvo **25 pruebas exitosas y 130 aserciones**. La suite completa obtuvo **152 pruebas exitosas y 576 aserciones**, sin fallos. Se comprobó la protección del historial, de la cuenta propia del Administrador y de los productos asociados a proveedores.
 
 ## 11. Publicación
 

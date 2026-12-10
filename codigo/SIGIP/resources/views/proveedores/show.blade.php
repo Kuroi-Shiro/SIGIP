@@ -38,7 +38,7 @@
             @endif
 
             <form action="{{ route('proveedores.destroy', $proveedor) }}" method="POST"
-                  onsubmit="return confirm('¿Eliminar este proveedor permanentemente?');">
+                  onsubmit="return confirm('¿Eliminar este proveedor permanentemente? Se eliminarán sus asociaciones, pero no los productos. Esta acción no se puede deshacer.');">
                 @csrf
                 @method('DELETE')
                 <button type="submit"
