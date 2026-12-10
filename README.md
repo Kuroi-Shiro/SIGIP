@@ -57,12 +57,12 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | --- | --- | --- | --- | --- | --- | --- |
 | **RF-01** | Usuarios | Autenticar usuario | Sistema | El sistema solo dará acceso mediante correo y contraseña, limita lo que cada usuario puede ver según su rol. | Imprescindible | Implementado |
 | **RF-02** | Usuarios | Registrar usuario | Administrador | El sistema permitirá registrar nuevos usuarios asignándoles el rol de Administrador o Empleado. | Imprescindible | Implementado |
-| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios mientras sea posible. | Imprescindible | Implementado |
+| **RF-03** | Usuarios | Eliminar usuario | Administrador | El sistema permitirá eliminar usuarios. | Imprescindible | Descartado |
 | **RF-04** | Usuarios | Modificar usuario | Administrador | El sistema permitirá modificar los datos de un usuario y su rol. | Imprescindible | Implementado |
 | **RF-05** | Usuarios | Archivar usuario | Administrador | El sistema permitirá archivar a un usuario, deshabilitando el acceso del usuario al sistema y ocultándolo de registros y listas. | Imprescindible | Implementado |
 | **RF-06** | Usuarios | Consultar usuario | Administrador | El sistema permitirá consultar un usuario según su nombre, rol y otros datos | Imprescindible | Implementado |
 | **RF-07** | Productos | Registrar producto | Administrador | El sistema permitirá registrar un producto con código, nombre, descripción, categoría, precio, stock, stock mínimo e imagen. | Imprescindible | Implementado |
-| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información mientras sea posible. | Imprescindible | Implementado |
+| **RF-08** | Productos | Eliminar producto | Administrador | El sistema permitirá eliminar productos y toda su información. | Imprescindible | Descartado |
 | **RF-09** | Productos | Modificar producto | Administrador | El sistema permitirá modificar los datos de un producto. | Imprescindible | Implementado |
 | **RF-10** | Productos | Archivar producto | Administrador | El sistema permitirá archivar un producto, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
 | **RF-11** | Productos | Consultar producto | Administrador, Empleado | El sistema permitirá consultar y filtrar productos según sus datos | Imprescindible | Implementado |
@@ -70,7 +70,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible | Implementado |
 | **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible | Implementado |
 | **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible | Implementado |
-| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información mientras sea posible. | Imprescindible | Implementado |
+| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible | Descartado |
 | **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible | Implementado |
 | **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
 | **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible | Implementado |
@@ -113,7 +113,7 @@ Cambiamos la generacion automática de reportes por otro proceso automático gra
 | Solo el Administrador puede modificar y cancelar movimientos | Se protege el inventario de cambios erroneos hechos por empleados | RF-22, RF-23, RF-24, RF-25 |
 | Solo el Administrador consulta categorías | Los empleados solo usan la categoría al ver productos | RF-38 |
 | Se guarda por usuario qué estadísticas del dashboard quiere ver. | Permite que cada Administrador elija sus estadísticas. Se agregó la columna `dashboard_estadisticas` en `usuarios`. | RF-33 |
-| Se cambiaron los RF para agregar "mientras sea posible" a las acciones de eliminar | El sistema restringe eliminar usuarios, productos y proveedores bajo ciertas condiciones | RF-08, RF-03, RF-16 |
+| Se descartó la eliminación de usuarios, productos y proveedores | Por la naturaleza de la empresa se optó por evitar la eliminación de los usuarios, productos y proveedores, dejando solo como opción el archivarlos | RF-08, RF-03, RF-16 |
 
 ## Criterios de Aceptación
 
