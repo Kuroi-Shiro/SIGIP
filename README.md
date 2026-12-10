@@ -70,7 +70,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-13** | Productos | Actualizar catálogo | Administrador, Empleado | El sistema permitirá actualizar el catálogo para reflejar cambios recientes | Imprescindible | Implementado |
 | **RF-14** | Productos | Modificar catálogo | Administrador | El sistema permitirá modificar el catálogo y los productos visibles en él. | Imprescindible | Implementado |
 | **RF-15** | Proveedores | Registrar proveedor | Administrador | El sistema permitirá registrar los datos de contacto de un proveedor y sus productos. | Imprescindible | Implementado |
-| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información. | Imprescindible | Implementado |
+| **RF-16** | Proveedores | Eliminar proveedor | Administrador | El sistema permitirá eliminar proveedores y toda su información mientras sea posible. | Imprescindible | Implementado |
 | **RF-17** | Proveedores | Modificar proveedor | Administrador | El sistema permitirá modificar los datos de un proveedor. | Imprescindible | Implementado |
 | **RF-18** | Proveedores | Archivar proveedor | Administrador | El sistema permitirá archivar un proveedor, ocultándolo de listas, registros y de ser usable por los Empleados. | Imprescindible | Implementado |
 | **RF-19** | Proveedores | Consultar proveedor | Administrador | El sistema permitirá consultar y filtrar proveedores según sus datos o productos | Imprescindible | Implementado |
@@ -91,7 +91,7 @@ Los módulos se relacionan así: un **Producto** pertenece a una **Categoría** 
 | **RF-34** | Categorías | Crear categoría | Administrador | El sistema permitirá crear una categoría para ser asignada a los productos | Imprescindible | Implementado |
 | **RF-35** | Categorías | Modificar categoría | Administrador | El sistema permitirá modificar una categoría y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
 | **RF-36** | Categorías | Archivar categoría | Administrador | El sistema permitirá archivar una categoria, deshabilitándola de ser usada por el Empleado y ocultándola a la vista | Imprescindible | Implementado |
-| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría mientras sea posible | Imprescindible | Implementado |
+| **RF-37** | Categorías | Eliminar categoría | Administrador | El sistema permitirá eliminar una categoría y y actualizar automáticamente el sistema con los cambios. | Imprescindible | Implementado |
 | **RF-38** | Categorías | Consultar categoría | Administrador | El sistema permitirá consultar una categoría y mostrar sus datos | Imprescindible | Implementado |
 | **RF-39** | Reportes | Generar catalogo | Sistema, Administrador | El sistema permitirá generar un catálogo en formato PDF descargable | Imprescindible | Implementado |
 | **RF-40** | Reportes | Generar reporte de entrega | Sistema, Administrador, Empleado | El sistema permitirá generar un reporte de una o varias entregas en específico en formato PDF descargable | Imprescindible | Implementado |
@@ -113,7 +113,7 @@ Cambiamos la generacion automática de reportes por otro proceso automático gra
 | Solo el Administrador puede modificar y cancelar movimientos | Se protege el inventario de cambios erroneos hechos por empleados | RF-22, RF-23, RF-24, RF-25 |
 | Solo el Administrador consulta categorías | Los empleados solo usan la categoría al ver productos | RF-38 |
 | Se guarda por usuario qué estadísticas del dashboard quiere ver. | Permite que cada Administrador elija sus estadísticas. Se agregó la columna `dashboard_estadisticas` en `usuarios`. | RF-33 |
-| Se cambiaron los RF para agregar "mientras sea posible" a las acciones de eliminar | El sistema restringe eliminar usuarios, productos y categorías bajo ciertas condiciones | RF-08, RF-03, RF-37 |
+| Se cambiaron los RF para agregar "mientras sea posible" a las acciones de eliminar | El sistema restringe eliminar usuarios, productos y proveedores bajo ciertas condiciones | RF-08, RF-03, RF-16 |
 
 ## Criterios de Aceptación
 
