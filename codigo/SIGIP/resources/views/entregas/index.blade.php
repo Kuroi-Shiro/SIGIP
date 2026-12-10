@@ -88,7 +88,7 @@ $badges = [
                                       onsubmit="return confirm('¿Eliminar esta entrega?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-muted hover:text-danger hover:underline">Eliminar</button>
+                                    <button type="submit" class="text-danger hover:underline">Eliminar</button>
                                 </form>
                                 @endif
                             </td>
